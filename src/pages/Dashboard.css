@@ -1,0 +1,121 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.stat-card-body {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+}
+
+.stat-icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bg-blue-light { background-color: rgba(15, 98, 254, 0.1); }
+.text-primary { color: var(--color-primary); }
+
+.bg-green-light { background-color: rgba(25, 128, 56, 0.1); }
+.text-success { color: var(--status-success); }
+
+.bg-orange-light { background-color: rgba(241, 194, 27, 0.1); }
+.text-warning { color: var(--status-warning); }
+
+.bg-purple-light { background-color: rgba(138, 63, 252, 0.1); }
+.text-purple { color: #8a3ffc; }
+
+.stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.stat-value {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--spacing-lg);
+}
+
+.placeholder-chart {
+  height: 300px;
+  background-color: var(--bg-main);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-light);
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.task-item {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: flex-start;
+}
+
+.task-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  margin-top: 6px;
+}
+
+.task-indicator.bg-warning { background-color: var(--status-warning); }
+.task-indicator.bg-danger { background-color: var(--status-danger); }
+
+.task-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.task-title {
+  margin: 0;
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.task-time {
+  margin: 2px 0 0;
+}
+
+.text-xs { font-size: 0.75rem; }
+
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
