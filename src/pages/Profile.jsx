@@ -1,33 +1,126 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardHeader, CardBody } from '../components/ui/Card';
+import { useLocation } from 'react-router-dom';
 import { Timeline, TimelineItem } from '../components/ui/Timeline';
-import { Mail, Phone, MapPin, Briefcase, GraduationCap, Award, Star } from 'lucide-react';
+import { Mail, Phone, MapPin, Briefcase, GraduationCap, Award, Star, AlertCircle, Globe, FileText, Download, FolderKanban, CheckCircle, Clock, Edit2, X, Plus, Trash2, Upload } from 'lucide-react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import './Profile.css';
 
-const skillData = [
-  { subject: 'React', A: 90, fullMark: 100 },
-  { subject: 'Node.js', A: 80, fullMark: 100 },
-  { subject: 'Database', A: 75, fullMark: 100 },
-  { subject: 'UI/UX', A: 65, fullMark: 100 },
-  { subject: 'Cloud', A: 70, fullMark: 100 },
-  { subject: 'Leadership', A: 85, fullMark: 100 },
-];
-
 export const Profile = () => {
+  const location = useLocation();
+  const [currentStatus, setCurrentStatus] = useState('Available');
+  const [isEditModalOpen, setIsEditModalOpen] = useState(location.state?.openEditModal || false);
+
+  const [profileData, setProfileData] = useState({
+    name: '',
+    role: '',
+    bio: '',
+    email: '',
+    phone: '',
+    location: '',
+    emergencyContact: {
+      name: '',
+      phone: ''
+    },
+    preferences: [],
+    skillData: [],
+    skillTags: [],
+    languages: [],
+    certifications: [],
+    documents: [],
+    currentProject: {
+      name: '',
+      status: '',
+      description: '',
+      role: '',
+      started: ''
+    },
+    previousProjects: [],
+    timeline: [],
+    education: {
+      degree: '',
+      school: '',
+      period: ''
+    },
+    goal: {
+      title: '',
+      status: '',
+      progress: 0,
+      missing: ''
+    }
+  });
+
+  const [formData, setFormData] = useState(profileData);
+  
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    setProfileData(formData);
+    setIsEditModalOpen(false);
+  };
+  
+  const handleUploadDocument = () => {
+    const newDoc = {
+      id: Date.now(),
+      name: `New_Upload_${Math.floor(Math.random() * 1000)}.pdf`,
+      size: `${(Math.random() * 5).toFixed(1)} MB`,
+      date: 'Just now',
+      theme: 'blue'
+    };
+    setFormData({ ...formData, documents: [...formData.documents, newDoc] });
+  };
+
+  const getStatusColor = (status) => {
+    switch(status) {
+      case 'Available': return { bg: 'rgba(25, 128, 56, 0.1)', text: 'var(--status-success)', dot: 'var(--status-success)' };
+      case 'Busy': return { bg: 'rgba(218, 30, 40, 0.1)', text: 'var(--status-danger)', dot: 'var(--status-danger)' };
+      case 'In a Meeting': return { bg: 'rgba(218, 30, 40, 0.1)', text: 'var(--status-danger)', dot: 'var(--status-danger)' };
+      case 'Working from Home': return { bg: 'rgba(139, 90, 43, 0.1)', text: 'var(--color-primary)', dot: 'var(--color-primary)' };
+      case 'On Leave': return { bg: 'rgba(141, 141, 141, 0.1)', text: '#525252', dot: '#525252' };
+      default: return { bg: 'rgba(25, 128, 56, 0.1)', text: 'var(--status-success)', dot: 'var(--status-success)' };
+    }
+  };
+
+  const renderIcon = (name, props) => {
+    switch(name) {
+      case 'Star': return <Star {...props} />;
+      case 'Award': return <Award {...props} />;
+      case 'Briefcase': return <Briefcase {...props} />;
+      case 'Clock': return <Clock {...props} />;
+      case 'MapPin': return <MapPin {...props} />;
+      default: return <CheckCircle {...props} />;
+    }
+  };
+
+  const statusStyle = getStatusColor(currentStatus);
+
   return (
     <div className="profile-page animate-fade-in">
       <div className="profile-header glass-panel">
         <div className="profile-banner"></div>
         <div className="profile-info-container">
-          <div className="profile-avatar-large">JD</div>
+          <div className="profile-avatar-large">{profileData.name.split(' ').map(n=>n[0]).join('')}</div>
           <div className="profile-titles">
-            <h1 className="profile-name">John Doe</h1>
-            <p className="profile-role">Senior Software Engineer</p>
-            <div className="profile-status">
-              <span className="status-dot"></span> Available
+            <h1 className="profile-name">{profileData.name}</h1>
+            <p className="profile-role">{profileData.role}</p>
+            <div className="profile-status" style={{ backgroundColor: statusStyle.bg, color: statusStyle.text }}>
+              <span className="status-dot" style={{ backgroundColor: statusStyle.dot }}></span>
+              <select 
+                value={currentStatus} 
+                onChange={(e) => setCurrentStatus(e.target.value)}
+                className="status-select"
+                style={{ color: statusStyle.text }}
+              >
+                <option value="Available">Available</option>
+                <option value="Busy">Busy</option>
+                <option value="In a Meeting">In a Meeting</option>
+                <option value="Working from Home">Working from Home</option>
+                <option value="On Leave">On Leave</option>
+              </select>
             </div>
           </div>
+          <button className="edit-profile-btn" onClick={() => setIsEditModalOpen(true)}>
+            <Edit2 size={16} /> Edit Profile
+          </button>
         </div>
       </div>
 
@@ -36,23 +129,32 @@ export const Profile = () => {
           <Card>
             <CardHeader title="About" />
             <CardBody className="about-content">
-              <p className="about-bio text-secondary">
-                Passionate software engineer with over 5 years of experience building scalable web applications. 
-                Strong advocate for clean code and mentorship.
-              </p>
+              <p className="about-bio text-secondary">{profileData.bio}</p>
               
-              <div className="contact-info">
-                <div className="contact-item">
-                  <Mail size={16} className="text-tertiary" />
-                  <span>john.doe@worksphere.com</span>
+              <div className="contact-info mb-md">
+                <div className="contact-item"><Mail size={16} className="text-tertiary" /><span>{profileData.email}</span></div>
+                <div className="contact-item"><Phone size={16} className="text-tertiary" /><span>{profileData.phone}</span></div>
+                <div className="contact-item"><MapPin size={16} className="text-tertiary" /><span>{profileData.location}</span></div>
+              </div>
+
+              <div className="border-t pt-sm mb-md">
+                <h4 className="text-sm text-secondary mb-sm mt-0 font-medium">Emergency Contact</h4>
+                <div className="contact-info">
+                  <div className="contact-item">
+                    <AlertCircle size={16} className="text-error" />
+                    <span>{profileData.emergencyContact.name} - {profileData.emergencyContact.phone}</span>
+                  </div>
                 </div>
-                <div className="contact-item">
-                  <Phone size={16} className="text-tertiary" />
-                  <span>+1 (555) 123-4567</span>
-                </div>
-                <div className="contact-item">
-                  <MapPin size={16} className="text-tertiary" />
-                  <span>San Francisco, CA (Hybrid)</span>
+              </div>
+
+              <div className="border-t pt-sm">
+                <h4 className="text-sm text-secondary mb-sm mt-0 font-medium">Work Preferences</h4>
+                <div className="skill-tags">
+                  {profileData.preferences.map(pref => (
+                    <span key={pref.id} className="preference-tag">
+                      {renderIcon(pref.icon, {size: 14})} {pref.text}
+                    </span>
+                  ))}
                 </div>
               </div>
             </CardBody>
@@ -63,27 +165,69 @@ export const Profile = () => {
             <CardBody>
               <div className="radar-chart-container">
                 <ResponsiveContainer width="100%" height={300}>
-                  <RadarChart cx="50%" cy="50%" outerRadius="70%" data={skillData}>
+                  <RadarChart cx="50%" cy="50%" outerRadius="70%" data={profileData.skillData}>
                     <PolarGrid stroke="#e0e0e0" />
                     <PolarAngleAxis dataKey="subject" tick={{ fill: '#525252', fontSize: 12 }} />
                     <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar
-                      name="John Doe"
-                      dataKey="A"
-                      stroke="var(--color-primary)"
-                      fill="var(--color-primary)"
-                      fillOpacity={0.4}
-                    />
+                    <Radar name={profileData.name} dataKey="A" stroke="var(--color-primary)" fill="var(--color-primary)" fillOpacity={0.4} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
               <div className="skill-tags">
-                <span className="skill-tag">JavaScript</span>
-                <span className="skill-tag">React</span>
-                <span className="skill-tag">Node.js</span>
-                <span className="skill-tag">MongoDB</span>
-                <span className="skill-tag">AWS</span>
-                <span className="skill-tag">Agile</span>
+                {profileData.skillTags.map((tag, idx) => <span key={idx} className="skill-tag">{tag}</span>)}
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Languages & Certifications" />
+            <CardBody>
+              <div className="mb-md">
+                <h4 className="text-sm text-secondary mb-sm mt-0 font-medium flex items-center gap-xs"><Globe size={16}/> Languages</h4>
+                <div className="language-list flex flex-col gap-sm">
+                  {profileData.languages.map(lang => (
+                    <div key={lang.id} className="language-item grid grid-cols-[80px_1fr_80px] gap-sm items-center">
+                      <span className="text-sm font-medium">{lang.name}</span>
+                      <div className="progress-bar-container h-[6px]"><div className="progress-bar-fill" style={{width: `${lang.proficiency}%`}}></div></div>
+                      <span className="text-xs text-tertiary text-right">{lang.level}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t pt-md">
+                <h4 className="text-sm text-secondary mb-sm mt-0 font-medium flex items-center gap-xs"><Award size={16}/> Certifications</h4>
+                <div className="cert-list">
+                  {profileData.certifications.map(cert => (
+                    <div key={cert.id} className="cert-item flex items-center justify-between p-sm border rounded mb-sm">
+                      <div className="flex items-center gap-sm">
+                        <div className={`icon-wrapper-xs bg-${cert.theme}-light text-${cert.theme === 'orange' ? 'warning' : 'primary'} w-8 h-8 rounded-full flex items-center justify-center`}><Award size={14}/></div>
+                        <span className="text-sm font-medium">{cert.name}</span>
+                      </div>
+                      <span className="text-xs text-tertiary bg-gray-100 px-xs py-xs rounded">{cert.year}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Documents" />
+            <CardBody>
+              <div className="document-list flex flex-col gap-sm">
+                {profileData.documents.map(doc => (
+                  <div key={doc.id} className="document-item border rounded p-sm flex items-center justify-between hover-bg-surface-hover transition cursor-pointer">
+                    <div className="flex items-center gap-md">
+                      <div className={`bg-${doc.theme}-light text-${doc.theme === 'red' ? 'error' : 'primary'} p-sm rounded-md`}><FileText size={20} /></div>
+                      <div>
+                        <h4 className="m-0 text-sm font-medium">{doc.name}</h4>
+                        <p className="m-0 text-xs text-tertiary">{doc.size} &bull; {doc.date}</p>
+                      </div>
+                    </div>
+                    <button className="icon-btn text-secondary hover-text-primary bg-transparent border-none cursor-pointer p-xs rounded hover-bg-gray"><Download size={18}/></button>
+                  </div>
+                ))}
               </div>
             </CardBody>
           </Card>
@@ -91,34 +235,59 @@ export const Profile = () => {
 
         <div className="profile-column-right">
           <Card>
+            <CardHeader title="Projects Portfolio" />
+            <CardBody>
+              <div className="mb-lg">
+                <h4 className="text-md font-medium flex items-center gap-sm mb-md mt-0"><FolderKanban size={18} className="text-primary"/> Current Project</h4>
+                <div className="project-card border rounded p-md bg-surface-hover shadow-sm transition">
+                  <div className="flex justify-between items-start mb-sm">
+                    <h5 className="m-0 text-lg font-semibold text-primary-color">{profileData.currentProject.name}</h5>
+                    <span className="status-badge bg-green-light text-success px-sm py-xs text-xs rounded-full font-medium flex items-center gap-xs border border-green-200">
+                      <div className="status-dot w-2 h-2"></div> {profileData.currentProject.status}
+                    </span>
+                  </div>
+                  <p className="text-sm text-secondary mb-md leading-relaxed">{profileData.currentProject.description}</p>
+                  <div className="flex justify-between items-center mt-sm pt-sm border-t">
+                    <span className="text-xs font-medium bg-brown-light text-primary px-sm py-xs rounded">Role: {profileData.currentProject.role}</span>
+                    <span className="text-xs text-tertiary flex items-center gap-xs"><Clock size={12}/> Started: {profileData.currentProject.started}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-md font-medium flex items-center gap-sm mb-md mt-0"><CheckCircle size={18} className="text-secondary"/> Previous Projects</h4>
+                <div className="project-list flex flex-col gap-sm">
+                  {profileData.previousProjects.map(proj => (
+                    <div key={proj.id} className={`project-item border rounded p-sm border-l-4 border-l-${proj.theme} hover-bg-surface-hover transition`}>
+                      <div className="flex justify-between mb-xs">
+                        <h5 className="m-0 text-md font-medium">{proj.name}</h5>
+                        <span className="text-xs text-tertiary bg-gray-100 px-xs py-xs rounded">{proj.period}</span>
+                      </div>
+                      <p className="text-xs text-secondary m-0 mb-sm">{proj.description}</p>
+                      <div className="skill-tags">
+                        {proj.tags.map((tag, idx) => <span key={idx} className="skill-tag text-xs py-xs px-sm">{tag}</span>)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card>
             <CardHeader title="Professional Timeline" />
             <CardBody>
               <Timeline>
-                <TimelineItem 
-                  title="Promoted to Senior Software Engineer"
-                  date="Jan 2026"
-                  description="Leading the core platform team, responsible for architecture and team mentoring."
-                  icon={<Star size={16} />}
-                />
-                <TimelineItem 
-                  title="AWS Certified Solutions Architect"
-                  date="Oct 2025"
-                  description="Completed the certification with a score of 910/1000."
-                  icon={<Award size={16} />}
-                />
-                <TimelineItem 
-                  title="Software Engineer II"
-                  date="Mar 2024"
-                  description="Developed the new internal dashboard, improving efficiency by 30%."
-                  icon={<Briefcase size={16} />}
-                />
-                <TimelineItem 
-                  title="Joined WorkSphere"
-                  date="Jun 2022"
-                  description="Started as a Junior Developer working on front-end components."
-                  icon={<Briefcase size={16} />}
-                  isLast={true}
-                />
+                {profileData.timeline.map(item => (
+                  <TimelineItem 
+                    key={item.id}
+                    title={item.title}
+                    date={item.date}
+                    description={item.desc}
+                    icon={renderIcon(item.icon, {size: 16})}
+                    isLast={item.isLast}
+                  />
+                ))}
               </Timeline>
             </CardBody>
           </Card>
@@ -127,13 +296,11 @@ export const Profile = () => {
             <CardHeader title="Education & Goals" />
             <CardBody>
               <div className="education-item flex items-start gap-md mb-lg">
-                <div className="icon-wrapper-sm bg-blue-light">
-                  <GraduationCap size={20} className="text-primary" />
-                </div>
+                <div className="icon-wrapper-sm bg-brown-light"><GraduationCap size={20} className="text-primary" /></div>
                 <div>
-                  <h4 className="m-0 text-primary-color font-medium">B.S. Computer Science</h4>
-                  <p className="text-sm text-secondary m-0">University of California, Berkeley</p>
-                  <p className="text-xs text-tertiary mt-xs">2018 - 2022</p>
+                  <h4 className="m-0 text-primary-color font-medium">{profileData.education.degree}</h4>
+                  <p className="text-sm text-secondary m-0">{profileData.education.school}</p>
+                  <p className="text-xs text-tertiary mt-xs">{profileData.education.period}</p>
                 </div>
               </div>
               
@@ -141,19 +308,244 @@ export const Profile = () => {
                 <h4 className="text-md mb-sm">Current Career Goal</h4>
                 <div className="goal-card">
                   <div className="goal-header flex justify-between items-center">
-                    <span className="font-medium">Engineering Manager</span>
-                    <span className="text-xs bg-orange-light text-warning px-sm py-xs rounded">In Progress</span>
+                    <span className="font-medium">{profileData.goal.title}</span>
+                    <span className="text-xs bg-orange-light text-warning px-sm py-xs rounded">{profileData.goal.status}</span>
                   </div>
                   <div className="progress-bar-container mt-sm">
-                    <div className="progress-bar-fill" style={{ width: '60%' }}></div>
+                    <div className="progress-bar-fill" style={{ width: `${profileData.goal.progress}%` }}></div>
                   </div>
-                  <p className="text-xs text-secondary mt-sm">Missing skill: Advanced People Management</p>
+                  <p className="text-xs text-secondary mt-sm">Missing skill: {profileData.goal.missing}</p>
                 </div>
               </div>
             </CardBody>
           </Card>
         </div>
       </div>
+
+      {isEditModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content profile-edit-modal tabbed-modal">
+            <div className="modal-header">
+              <h2>Edit Profile</h2>
+              <button className="icon-btn" onClick={() => setIsEditModalOpen(false)}><X size={20} /></button>
+            </div>
+            
+            <div className="modal-body-plain" style={{ padding: '20px', maxHeight: '70vh', overflowY: 'auto' }}>
+              <form onSubmit={handleSaveProfile} className="plain-content-area">
+                  <div className="tab-pane animate-fade-in">
+                    <h3 className="tab-pane-title">Basic Information</h3>
+                    <div className="form-group"><label>Name</label><input type="text" className="form-control" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required /></div>
+                    <div className="form-group"><label>Role</label><input type="text" className="form-control" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})} required /></div>
+                    <div className="form-group"><label>Bio</label><textarea className="form-control" rows="3" value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})} required></textarea></div>
+                    <div className="form-group"><label>Email</label><input type="email" className="form-control" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required /></div>
+                    <div className="form-group"><label>Phone</label><input type="tel" className="form-control" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} required /></div>
+                    <div className="form-group"><label>Location</label><input type="text" className="form-control" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} required /></div>
+                    
+                    <h3 className="tab-pane-title mt-md">Emergency Contact</h3>
+                    <div className="form-group"><label>Contact Name & Details</label><input type="text" className="form-control" value={formData.emergencyContact.name} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, name: e.target.value}})} required /></div>
+                    <div className="form-group"><label>Contact Phone</label><input type="text" className="form-control" value={formData.emergencyContact.phone} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, phone: e.target.value}})} required /></div>
+                  </div>
+                  
+                  <hr style={{ margin: '30px 0', borderColor: 'var(--border-color)', opacity: 0.5 }} />
+
+                  <div className="form-section">
+                    <h3 className="tab-pane-title">Technical & Soft Skills (Radar Chart)</h3>
+                    <div className="array-edit-list">
+                      {formData.skillData.map((skill, index) => (
+                        <div key={index} className="array-edit-item">
+                          <input type="text" className="form-control" value={skill.subject} onChange={(e) => {
+                            const newSkills = [...formData.skillData];
+                            newSkills[index].subject = e.target.value;
+                            setFormData({...formData, skillData: newSkills});
+                          }} />
+                          <input type="number" className="form-control w-24" value={skill.A} onChange={(e) => {
+                            const newSkills = [...formData.skillData];
+                            newSkills[index].A = Number(e.target.value);
+                            setFormData({...formData, skillData: newSkills});
+                          }} />
+                          <button type="button" className="icon-btn text-error" onClick={() => {
+                            const newSkills = formData.skillData.filter((_, i) => i !== index);
+                            setFormData({...formData, skillData: newSkills});
+                          }}>
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
+                      setFormData({...formData, skillData: [...formData.skillData, { subject: 'New Skill', A: 50, fullMark: 100 }]});
+                    }}>
+                      <Plus size={14} /> Add Skill
+                    </button>
+
+                    <h3 className="tab-pane-title mt-md">Skill Tags</h3>
+                    <div className="form-group">
+                      <label>Comma separated tags</label>
+                      <input type="text" className="form-control" value={formData.skillTags.join(', ')} onChange={(e) => setFormData({...formData, skillTags: e.target.value.split(',').map(s => s.trim())})} />
+                    </div>
+
+                    <h3 className="tab-pane-title mt-md">Languages</h3>
+                    <div className="array-edit-list">
+                      {formData.languages.map((lang, index) => (
+                        <div key={lang.id} className="array-edit-item">
+                          <input type="text" className="form-control" value={lang.name} onChange={(e) => {
+                            const newLangs = [...formData.languages];
+                            newLangs[index].name = e.target.value;
+                            setFormData({...formData, languages: newLangs});
+                          }} />
+                          <input type="text" className="form-control" value={lang.level} onChange={(e) => {
+                            const newLangs = [...formData.languages];
+                            newLangs[index].level = e.target.value;
+                            setFormData({...formData, languages: newLangs});
+                          }} />
+                          <button type="button" className="icon-btn text-error" onClick={() => {
+                            const newLangs = formData.languages.filter((_, i) => i !== index);
+                            setFormData({...formData, languages: newLangs});
+                          }}>
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
+                      setFormData({...formData, languages: [...formData.languages, { id: Date.now(), name: 'New Language', proficiency: 50, level: 'Beginner' }]});
+                    }}>
+                      <Plus size={14} /> Add Language
+                    </button>
+                  </div>
+                  
+                  <hr style={{ margin: '30px 0', borderColor: 'var(--border-color)', opacity: 0.5 }} />
+
+                  <div className="form-section">
+                    <h3 className="tab-pane-title">Current Project</h3>
+                    <div className="form-group"><label>Project Name</label><input type="text" className="form-control" value={formData.currentProject.name} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, name: e.target.value}})} /></div>
+                    <div className="form-group"><label>Description</label><textarea className="form-control" rows="2" value={formData.currentProject.description} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, description: e.target.value}})}></textarea></div>
+                    <div className="form-group"><label>Role</label><input type="text" className="form-control" value={formData.currentProject.role} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, role: e.target.value}})} /></div>
+
+                    <h3 className="tab-pane-title mt-md">Previous Projects</h3>
+                    <div className="array-edit-list">
+                      {formData.previousProjects.map((proj, index) => (
+                        <div key={proj.id} className="array-edit-item" style={{flexDirection: 'column', padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px'}}>
+                          <div className="flex gap-sm">
+                            <input type="text" className="form-control flex-1" placeholder="Project Name" value={proj.name} onChange={(e) => {
+                              const newProjs = [...formData.previousProjects];
+                              newProjs[index].name = e.target.value;
+                              setFormData({...formData, previousProjects: newProjs});
+                            }} />
+                            <input type="text" className="form-control" style={{width: '120px'}} placeholder="Period" value={proj.period} onChange={(e) => {
+                              const newProjs = [...formData.previousProjects];
+                              newProjs[index].period = e.target.value;
+                              setFormData({...formData, previousProjects: newProjs});
+                            }} />
+                            <button type="button" className="icon-btn text-error" onClick={() => {
+                              const newProjs = formData.previousProjects.filter((_, i) => i !== index);
+                              setFormData({...formData, previousProjects: newProjs});
+                            }}>
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                          <textarea className="form-control mt-xs" rows="1" placeholder="Description" value={proj.description} onChange={(e) => {
+                            const newProjs = [...formData.previousProjects];
+                            newProjs[index].description = e.target.value;
+                            setFormData({...formData, previousProjects: newProjs});
+                          }}></textarea>
+                          <input type="text" className="form-control mt-xs" placeholder="Comma separated tags" value={proj.tags.join(', ')} onChange={(e) => {
+                            const newProjs = [...formData.previousProjects];
+                            newProjs[index].tags = e.target.value.split(',').map(s => s.trim());
+                            setFormData({...formData, previousProjects: newProjs});
+                          }} />
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
+                      setFormData({...formData, previousProjects: [...formData.previousProjects, { id: Date.now(), name: 'New Project', period: '2026 - Present', description: 'Project description.', tags: ['React'], theme: 'primary' }]});
+                    }}>
+                      <Plus size={14} /> Add Project
+                    </button>
+
+                    <h3 className="tab-pane-title mt-md">Timeline</h3>
+                    <div className="array-edit-list">
+                      {formData.timeline.map((item, index) => (
+                        <div key={item.id} className="array-edit-item" style={{flexDirection: 'column', padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px'}}>
+                          <div className="flex gap-sm">
+                            <input type="text" className="form-control flex-1" placeholder="Title" value={item.title} onChange={(e) => {
+                              const newTimeline = [...formData.timeline];
+                              newTimeline[index].title = e.target.value;
+                              setFormData({...formData, timeline: newTimeline});
+                            }} />
+                            <input type="text" className="form-control" style={{width: '120px'}} placeholder="Date" value={item.date} onChange={(e) => {
+                              const newTimeline = [...formData.timeline];
+                              newTimeline[index].date = e.target.value;
+                              setFormData({...formData, timeline: newTimeline});
+                            }} />
+                            <button type="button" className="icon-btn text-error" onClick={() => {
+                              const newTimeline = formData.timeline.filter((_, i) => i !== index);
+                              setFormData({...formData, timeline: newTimeline});
+                            }}>
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                          <textarea className="form-control mt-xs" rows="1" placeholder="Description" value={item.desc} onChange={(e) => {
+                            const newTimeline = [...formData.timeline];
+                            newTimeline[index].desc = e.target.value;
+                            setFormData({...formData, timeline: newTimeline});
+                          }}></textarea>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
+                      setFormData({...formData, timeline: [...formData.timeline, { id: Date.now(), title: 'New Event', date: 'Jan 2026', desc: 'Description of event.', icon: 'Star' }]});
+                    }}>
+                      <Plus size={14} /> Add Event
+                    </button>
+
+                    <h3 className="tab-pane-title mt-md">Education</h3>
+                    <div className="form-group"><label>Degree</label><input type="text" className="form-control" value={formData.education.degree} onChange={(e) => setFormData({...formData, education: {...formData.education, degree: e.target.value}})} /></div>
+                    <div className="form-group"><label>School</label><input type="text" className="form-control" value={formData.education.school} onChange={(e) => setFormData({...formData, education: {...formData.education, school: e.target.value}})} /></div>
+                    
+                    <h3 className="tab-pane-title mt-md">Career Goal</h3>
+                    <div className="form-group"><label>Target Position</label><input type="text" className="form-control" value={formData.goal.title} onChange={(e) => setFormData({...formData, goal: {...formData.goal, title: e.target.value}})} /></div>
+                    <div className="form-group"><label>Missing Skill</label><input type="text" className="form-control" value={formData.goal.missing} onChange={(e) => setFormData({...formData, goal: {...formData.goal, missing: e.target.value}})} /></div>
+                  </div>
+                  
+                  <hr style={{ margin: '30px 0', borderColor: 'var(--border-color)', opacity: 0.5 }} />
+
+                  <div className="form-section">
+                    <h3 className="tab-pane-title">Uploaded Documents</h3>
+                    <div className="document-edit-list">
+                      {formData.documents.map((doc, idx) => (
+                        <div key={doc.id} className="document-edit-item">
+                          <FileText size={20} className="text-secondary" />
+                          <div className="doc-info-edit">
+                            <span className="doc-name">{doc.name}</span>
+                            <span className="doc-size">{doc.size}</span>
+                          </div>
+                          <button type="button" className="icon-btn text-error" onClick={() => {
+                            const newDocs = formData.documents.filter((_, i) => i !== idx);
+                            setFormData({...formData, documents: newDocs});
+                          }}>
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="upload-dropzone mt-md" onClick={handleUploadDocument}>
+                      <Upload size={32} className="text-tertiary mb-sm" />
+                      <p className="m-0 font-medium text-secondary">Click to simulate document upload</p>
+                      <p className="m-0 text-xs text-tertiary">Mock upload feature for demonstration</p>
+                    </div>
+                  </div>
+
+                <div className="modal-footer mt-lg">
+                  <button type="button" className="btn btn-outline" onClick={() => setIsEditModalOpen(false)}>Cancel</button>
+                  <button type="submit" className="btn btn-primary">Update</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

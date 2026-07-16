@@ -1,0 +1,120 @@
+.manager-seats-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Legend */
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Floorplan Grid */
+.floorplan-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.desk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--spacing-lg);
+  padding: var(--spacing-md) 0;
+}
+
+.desk-item {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all var(--transition-fast);
+}
+
+.desk-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.desk-icon {
+  margin-bottom: var(--spacing-xs);
+}
+
+.desk-id {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Desk Status Styling */
+.desk-item.available {
+  border-color: var(--status-success);
+  background-color: rgba(22, 163, 74, 0.02);
+}
+.desk-item.available:hover {
+  background-color: rgba(22, 163, 74, 0.1);
+}
+
+.desk-item.assigned {
+  border-color: var(--color-primary);
+  background-color: rgba(139, 90, 43, 0.05);
+}
+
+.desk-item.reserved {
+  border-color: var(--status-warning);
+  background-color: rgba(245, 158, 11, 0.05);
+}
+
+/* Tooltip for Occupied Desks */
+.desk-assignee-tooltip {
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--text-primary);
+  color: white;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+  z-index: 10;
+  text-align: center;
+}
+
+.desk-assignee-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: var(--text-primary) transparent transparent transparent;
+}
+
+.desk-item:hover .desk-assignee-tooltip {
+  opacity: 1;
+}
+
+/* Modal */
+.seat-modal {
+  max-width: 400px;
+  width: 100%;
+}
+
+.occupied-state {
+  background-color: var(--bg-main);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+}

@@ -1,0 +1,134 @@
+.manager-training-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* AI Banner */
+.ai-suggestion-banner {
+  background: linear-gradient(135deg, rgba(139, 90, 43, 0.05) 0%, rgba(139, 90, 43, 0.15) 100%);
+  border: 1px solid rgba(139, 90, 43, 0.3);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xl);
+}
+
+.banner-icon {
+  background: white;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  box-shadow: 0 4px 15px rgba(139, 90, 43, 0.2);
+  flex-shrink: 0;
+}
+
+.banner-content {
+  flex: 1;
+}
+
+/* Active Learning Grid */
+.active-learning-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.active-learning-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.status-pill {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-pill.warning {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: var(--status-warning);
+}
+
+.status-pill.success {
+  background-color: rgba(22, 163, 74, 0.1);
+  color: var(--status-success);
+}
+
+/* Catalog */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+/* Modal */
+.training-modal {
+  max-width: 600px;
+  width: 100%;
+}
+
+.emp-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  max-height: 250px;
+  overflow-y: auto;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm);
+  background-color: var(--bg-surface);
+}
+
+.emp-select-item {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background-color: var(--bg-main);
+  border: 1px solid transparent;
+}
+
+.emp-select-item:hover {
+  background-color: rgba(139, 90, 43, 0.05);
+}
+
+.emp-select-item.selected {
+  background-color: rgba(139, 90, 43, 0.1);
+  border-color: var(--color-primary);
+}
+
+.custom-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: var(--border-light);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}

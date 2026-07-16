@@ -4,10 +4,10 @@ import { Sidebar } from './Sidebar';
 import { Navbar } from './Navbar';
 import './MainLayout.css';
 
-export const MainLayout = () => {
+export const MainLayout = ({ userRole }) => {
   return (
     <div className="main-layout">
-      <Sidebar />
+      <Sidebar userRole={userRole} />
       <div className="main-content-wrapper">
         <Navbar />
         <main className="main-content">

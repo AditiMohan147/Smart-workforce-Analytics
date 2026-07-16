@@ -1,0 +1,131 @@
+.manager-recognition-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.recognition-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: var(--spacing-xl);
+}
+
+@media (max-width: 1024px) {
+  .recognition-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Left Col - Award Form */
+.award-types-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-md);
+}
+
+.award-type-card {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background-color: var(--bg-surface);
+}
+
+.award-type-card:hover {
+  background-color: rgba(139, 90, 43, 0.05);
+}
+
+.award-type-card.selected {
+  border-color: var(--color-primary);
+  background-color: rgba(139, 90, 43, 0.1);
+  box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.2);
+}
+
+.award-icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* Feed */
+.awards-feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.feed-item {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.feed-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.feed-content {
+  flex: 1;
+}
+
+/* Leaderboard */
+.leaderboard-card {
+  position: sticky;
+  top: 24px;
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.leaderboard-item {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--border-light);
+  transition: background-color var(--transition-fast);
+}
+
+.leaderboard-item:last-child {
+  border-bottom: none;
+}
+
+.leaderboard-item:hover {
+  background-color: var(--bg-main);
+}
+
+.leaderboard-item.top-3 {
+  background-color: rgba(255, 215, 0, 0.03); /* Subtle gold tint */
+}
+
+.lb-rank {
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lb-info {
+  flex: 1;
+}
+
+.lb-trend {
+  width: 24px;
+  display: flex;
+  justify-content: flex-end;
+}

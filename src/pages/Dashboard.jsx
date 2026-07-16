@@ -1,7 +1,27 @@
 import React from 'react';
 import { Card, CardHeader, CardBody } from '../components/ui/Card';
-import { Users, Briefcase, Award, TrendingUp } from 'lucide-react';
+import { Users, Briefcase, Award, TrendingUp, Calendar, Clock, Star, DollarSign, PieChart as PieChartIcon } from 'lucide-react';
 import './Dashboard.css';
+
+const meetings = [
+  { id: 1, title: 'All Hands Company Meeting', time: '10:00 AM - 11:30 AM', date: 'Today', type: 'Company Wide', color: 'bg-brown-light text-primary' },
+  { id: 2, title: 'Engineering Sync', time: '2:00 PM - 3:00 PM', date: 'Today', type: 'Department', color: 'bg-purple-light text-purple' },
+  { id: 3, title: 'Q3 Product Roadmap Review', time: '1:00 PM - 2:30 PM', date: 'Tomorrow', type: 'Leadership', color: 'bg-orange-light text-warning' }
+];
+
+const taskTypes = [
+  { type: 'Development', percentage: 45, color: '#8b5a2b' },
+  { type: 'Design', percentage: 25, color: '#8a3ffc' },
+  { type: 'Marketing', percentage: 20, color: '#198038' },
+  { type: 'Operations', percentage: 10, color: '#f1c21b' }
+];
+
+const payrollOverview = [
+  { id: 1, department: 'Engineering', budget: '$1.2M', spent: '$950K', status: 'On Track', statusColor: 'success' },
+  { id: 2, department: 'Sales', budget: '$800K', spent: '$700K', status: 'On Track', statusColor: 'success' },
+  { id: 3, department: 'Marketing', budget: '$500K', spent: '$520K', status: 'Over Budget', statusColor: 'danger' },
+  { id: 4, department: 'Design', budget: '$400K', spent: '$300K', status: 'Under Budget', statusColor: 'warning' }
+];
 
 export const Dashboard = () => {
   return (
@@ -13,10 +33,11 @@ export const Dashboard = () => {
         </div>
       </div>
       
+      {/* Top Stats */}
       <div className="stats-grid">
         <Card className="stat-card">
           <CardBody className="stat-card-body">
-            <div className="stat-icon-wrapper bg-blue-light">
+            <div className="stat-icon-wrapper bg-brown-light">
               <Users size={24} className="text-primary" />
             </div>
             <div className="stat-content">
@@ -64,43 +85,107 @@ export const Dashboard = () => {
       </div>
 
       <div className="dashboard-grid">
-        <Card className="main-chart-card">
-          <CardHeader title="Recent Activity" />
-          <CardBody>
-            <div className="placeholder-chart flex items-center justify-center text-muted">
-              Activity chart will be rendered here
+        {/* Left Column */}
+        <div className="dashboard-col-left">
+          {/* Star Employee */}
+          <Card className="star-employee-card">
+            <div className="star-badge">
+              <Star size={16} fill="currentColor" /> Employee of the Month
             </div>
-          </CardBody>
-        </Card>
-        
-        <Card className="side-card">
-          <CardHeader title="Upcoming Tasks" />
-          <CardBody>
-            <ul className="task-list">
-              <li className="task-item">
-                <div className="task-indicator"></div>
-                <div className="task-details">
-                  <p className="task-title">Complete React Training</p>
-                  <p className="task-time text-xs text-muted">Today, 2:00 PM</p>
-                </div>
-              </li>
-              <li className="task-item">
-                <div className="task-indicator bg-warning"></div>
-                <div className="task-details">
-                  <p className="task-title">Submit Timesheet</p>
-                  <p className="task-time text-xs text-muted">Tomorrow</p>
-                </div>
-              </li>
-              <li className="task-item">
-                <div className="task-indicator bg-danger"></div>
-                <div className="task-details">
-                  <p className="task-title">Renew AWS Certification</p>
-                  <p className="task-time text-xs text-muted">In 3 days</p>
-                </div>
-              </li>
-            </ul>
-          </CardBody>
-        </Card>
+            <CardBody className="star-employee-body">
+              <div className="star-avatar">ES</div>
+              <h3 className="star-name">Emily Stanton</h3>
+              <p className="star-role">Senior UI Designer</p>
+              <p className="star-desc">Recognized for delivering the new mobile app designs two weeks ahead of schedule and mentoring junior staff.</p>
+              <button className="congratulate-btn">Congratulate</button>
+            </CardBody>
+          </Card>
+
+          {/* Task Types */}
+          <Card className="task-types-card">
+            <CardHeader title="Task Distribution" icon={<PieChartIcon size={18}/>} />
+            <CardBody>
+              <div className="task-types-list">
+                {taskTypes.map((task) => (
+                  <div key={task.type} className="task-type-item">
+                    <div className="task-type-info">
+                      <span className="task-type-name">{task.type}</span>
+                      <span className="task-type-pct">{task.percentage}%</span>
+                    </div>
+                    <div className="task-type-bar-bg">
+                      <div 
+                        className="task-type-bar-fill" 
+                        style={{ width: `${task.percentage}%`, backgroundColor: task.color }}
+                      ></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+
+        {/* Right Column */}
+        <div className="dashboard-col-right">
+          {/* Company Meetings */}
+          <Card className="meetings-card">
+            <CardHeader title="Upcoming Meetings" icon={<Calendar size={18}/>} />
+            <CardBody>
+              <ul className="meeting-list">
+                {meetings.map(meeting => (
+                  <li key={meeting.id} className="meeting-item">
+                    <div className={`meeting-icon ${meeting.color}`}>
+                      <Clock size={20} />
+                    </div>
+                    <div className="meeting-details">
+                      <h4 className="meeting-title">{meeting.title}</h4>
+                      <div className="meeting-meta">
+                        <span>{meeting.date}</span>
+                        <span className="dot-sep">•</span>
+                        <span>{meeting.time}</span>
+                        <span className="dot-sep">•</span>
+                        <span className="meeting-type">{meeting.type}</span>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </CardBody>
+          </Card>
+
+          {/* Payroll / Salary Hierarchy */}
+          <Card className="payroll-card">
+            <CardHeader title="Payroll Overview" icon={<DollarSign size={18}/>} />
+            <CardBody>
+              <div className="table-responsive">
+                <table className="payroll-table">
+                  <thead>
+                    <tr>
+                      <th>Department</th>
+                      <th>Allocated Budget</th>
+                      <th>Spent (YTD)</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payrollOverview.map(item => (
+                      <tr key={item.id}>
+                        <td className="font-medium">{item.department}</td>
+                        <td>{item.budget}</td>
+                        <td>{item.spent}</td>
+                        <td>
+                          <span className={`status-pill status-${item.statusColor}`}>
+                            {item.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
       </div>
     </div>
   );

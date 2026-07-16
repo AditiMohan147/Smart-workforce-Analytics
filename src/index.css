@@ -1,31 +1,31 @@
 :root {
   /* Core Colors */
-  --color-primary: #0f62fe;
-  --color-primary-hover: #0353e9;
-  --color-secondary: #f4f4f4;
-  --color-secondary-hover: #e5e5e5;
-  --color-accent: #009d9a;
+  --color-primary: #8B5A2B; /* Brown */
+  --color-primary-hover: #6e4620;
+  --color-secondary: #F5EBE0; /* Cream */
+  --color-secondary-hover: #e3d5c8;
+  --color-accent: #D4A373;
   
   /* Backgrounds */
-  --bg-main: #f8f9fa;
-  --bg-surface: #ffffff;
-  --bg-sidebar: #ffffff;
-  --bg-glass: rgba(255, 255, 255, 0.85);
+  --bg-main: #FAF3E0; /* Light cream */
+  --bg-surface: #FFFDF9; /* Off-white cream */
+  --bg-sidebar: #FFFDF9;
+  --bg-glass: rgba(255, 253, 249, 0.85);
 
   /* Text Colors */
-  --text-primary: #161616;
-  --text-secondary: #525252;
-  --text-tertiary: #a8a8a8;
+  --text-primary: #4E342E; /* Dark brown */
+  --text-secondary: #6D4C41; /* Medium brown */
+  --text-tertiary: #8D6E63; /* Light brown */
   --text-inverse: #ffffff;
 
   /* Status Colors */
-  --status-success: #198038;
-  --status-warning: #f1c21b;
-  --status-danger: #da1e28;
-  --status-info: #0f62fe;
+  --status-success: #558B2F; /* Olive green */
+  --status-warning: #F57F17;
+  --status-danger: #D84315;
+  --status-info: #8B5A2B;
 
   /* Borders & Shadows */
-  --border-light: #e0e0e0;
+  --border-light: #E8DCC8; /* Warm light border */
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.05);
@@ -69,6 +69,11 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+input, textarea, select, button {
+  font-family: inherit;
+  color: var(--text-primary);
 }
 
 a {

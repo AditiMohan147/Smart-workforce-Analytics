@@ -1,0 +1,342 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-image: url('../assets/login-bg.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #f3f2ef;
+  font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
+}
+
+.login-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5); /* Dark overlay to reduce brightness */
+  z-index: 1;
+}
+
+.login-page-header {
+  position: absolute;
+  top: 24px;
+  left: 32px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+}
+
+.brand-container {
+  display: flex;
+  flex-direction: column;
+  max-width: 350px;
+}
+
+.brand-logo {
+  height: 160px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); 
+}
+
+.login-container {
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  z-index: 2;
+  margin: 0 auto;
+}
+
+.role-selection-container {
+  width: 100%;
+  max-width: 800px;
+  padding: 20px;
+  z-index: 2;
+  margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+  .login-page-header {
+    position: relative;
+    top: 0;
+    left: 0;
+    margin-bottom: 32px;
+    align-items: center;
+  }
+  
+  .brand-container {
+    align-items: center;
+    text-align: center;
+  }
+  
+  .login-page {
+    flex-direction: column;
+    padding-top: 40px;
+  }
+  
+  .login-container {
+    margin: 0 auto;
+  }
+}
+
+.login-form-card {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  width: 100%;
+}
+
+.sign-in-title {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
+.sign-in-subtitle {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+}
+
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group {
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.form-control-outline {
+  width: 100%;
+  padding: 14px 12px;
+  font-size: 16px;
+  color: var(--text-primary);
+  background-color: transparent;
+  border: 1px solid #181818;
+  border-radius: 4px;
+  transition: box-shadow 0.2s ease;
+  outline: none;
+}
+
+.form-control-outline:focus {
+  border-color: #0a66c2;
+  box-shadow: 0 0 0 1px #0a66c2;
+}
+
+.form-control-outline::placeholder {
+  color: #666666;
+}
+
+.password-group {
+  position: relative;
+}
+
+.show-password-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #0a66c2;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.show-password-btn:hover {
+  background-color: rgba(10, 102, 194, 0.08);
+  border-radius: 4px;
+}
+
+.forgot-password-container {
+  margin-bottom: 20px;
+}
+
+.forgot-password-link {
+  color: #0a66c2;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  display: inline-block;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border-radius: 16px;
+}
+
+.forgot-password-link:hover {
+  background-color: rgba(10, 102, 194, 0.08);
+  text-decoration: underline;
+}
+
+.btn-sign-in {
+  background-color: #8b5a2b;
+  color: white;
+  border: none;
+  border-radius: 28px;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.btn-sign-in:hover {
+  background-color: #5c3a21;
+}
+
+.divider-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.divider-line {
+  flex-grow: 1;
+  height: 1px;
+  background-color: #e0dfdc;
+}
+
+.divider-text {
+  padding: 0 16px;
+  color: #666666;
+  font-size: 14px;
+}
+
+.btn-apple-sign-in {
+  background-color: #ffffff;
+  color: #181818;
+  border: 1px solid #181818;
+  border-radius: 28px;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease;
+  width: 100%;
+}
+
+.btn-apple-sign-in:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  border-width: 2px;
+  padding: 13px 23px; /* Adjust padding to keep total height same when border increases */
+}
+
+.create-account-container {
+  margin-top: 24px;
+  text-align: center;
+  color: #181818;
+  font-size: 15px;
+  font-weight: 500;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.create-account-link {
+  color: #8b5a2b;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 4px;
+}
+
+.create-account-link:hover {
+  text-decoration: underline;
+  background-color: rgba(139, 90, 43, 0.08);
+  border-radius: 16px;
+}
+
+/* We still need styles for RoleSelection since it shares Login.css */
+.login-header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.login-header .logo-icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--color-primary), #003ebd);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -1px;
+  box-shadow: 0 8px 16px rgba(139, 90, 43, 0.2);
+}
+
+.login-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  width: 100%;
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 0;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.login-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+}
+
+.login-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.login-card:hover .login-icon-wrapper {
+  transform: scale(1.1);
+}
+
+.employee-card:hover {
+  border-color: rgba(139, 90, 43, 0.3);
+}
+
+.manager-card:hover {
+  border-color: rgba(43, 138, 62, 0.3);
+}
+
+@media (max-width: 768px) {
+  .login-options {
+    grid-template-columns: 1fr;
+  }
+}
+

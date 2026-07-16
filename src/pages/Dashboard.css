@@ -12,7 +12,7 @@
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--spacing-lg);
 }
 
@@ -32,7 +32,7 @@
   justify-content: center;
 }
 
-.bg-blue-light { background-color: rgba(15, 98, 254, 0.1); }
+.bg-brown-light { background-color: rgba(139, 90, 43, 0.1); }
 .text-primary { color: var(--color-primary); }
 
 .bg-green-light { background-color: rgba(25, 128, 56, 0.1); }
@@ -43,6 +43,9 @@
 
 .bg-purple-light { background-color: rgba(138, 63, 252, 0.1); }
 .text-purple { color: #8a3ffc; }
+
+.bg-danger-light { background-color: rgba(218, 30, 40, 0.1); }
+.text-danger { color: var(--status-danger); }
 
 .stat-label {
   font-size: var(--font-size-sm);
@@ -57,62 +60,265 @@
   margin: 0;
 }
 
+/* Dashboard New Layout */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 2fr;
   gap: var(--spacing-lg);
 }
 
-.placeholder-chart {
-  height: 300px;
-  background-color: var(--bg-main);
-  border-radius: var(--radius-md);
-  border: 1px dashed var(--border-light);
+.dashboard-col-left,
+.dashboard-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
 }
 
-.task-list {
+/* Star Employee */
+.star-employee-card {
+  position: relative;
+  background: linear-gradient(to bottom, #ffffff, #fdfbf7);
+  border: 1px solid #f1c21b;
+  overflow: hidden;
+}
+
+.star-employee-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #f1c21b, #f39c12);
+}
+
+.star-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #d4a017;
+  background: #fff8e1;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+}
+
+.star-employee-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem 1.5rem;
+}
+
+.star-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f1c21b, #f39c12);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 10px rgba(241, 194, 27, 0.3);
+}
+
+.star-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 0.25rem;
+}
+
+.star-role {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin-bottom: 1rem;
+}
+
+.star-desc {
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.congratulate-btn {
+  background: #fdfbf7;
+  border: 1px solid #f1c21b;
+  color: #d4a017;
+  padding: 0.5rem 1.5rem;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.congratulate-btn:hover {
+  background: #f1c21b;
+  color: white;
+}
+
+/* Task Types */
+.task-types-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.task-type-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-type-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.task-type-pct {
+  color: var(--text-secondary);
+}
+
+.task-type-bar-bg {
+  width: 100%;
+  height: 8px;
+  background-color: var(--border-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.task-type-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+/* Meetings */
+.meeting-list {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: 1.25rem;
 }
 
-.task-item {
+.meeting-item {
   display: flex;
-  gap: var(--spacing-md);
-  align-items: flex-start;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  transition: transform 0.2s;
 }
 
-.task-indicator {
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-primary);
-  margin-top: 6px;
+.meeting-item:hover {
+  transform: translateX(4px);
+  border-color: #cbd5e1;
 }
 
-.task-indicator.bg-warning { background-color: var(--status-warning); }
-.task-indicator.bg-danger { background-color: var(--status-danger); }
+.meeting-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-.task-details {
+.meeting-details {
   display: flex;
   flex-direction: column;
+  gap: 0.25rem;
 }
 
-.task-title {
+.meeting-title {
+  font-weight: 600;
+  color: #1e293b;
   margin: 0;
+}
+
+.meeting-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.dot-sep {
+  font-size: 0.5rem;
+  color: #cbd5e1;
+}
+
+.meeting-type {
+  background: #e2e8f0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
   font-weight: 500;
-  font-size: var(--font-size-sm);
-  color: var(--text-primary);
+  color: #475569;
 }
 
-.task-time {
-  margin: 2px 0 0;
+/* Payroll Table */
+.table-responsive {
+  overflow-x: auto;
 }
 
-.text-xs { font-size: 0.75rem; }
+.payroll-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.payroll-table th {
+  padding: 1rem;
+  border-bottom: 2px solid #e2e8f0;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.payroll-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+  font-size: 0.95rem;
+}
+
+.payroll-table tr:last-child td {
+  border-bottom: none;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.status-pill {
+  display: inline-flex;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-success { background: #dcfce7; color: #16a34a; }
+.status-warning { background: #fef08a; color: #a16207; }
+.status-danger { background: #fee2e2; color: #dc2626; }
 
 @media (max-width: 1024px) {
   .dashboard-grid {

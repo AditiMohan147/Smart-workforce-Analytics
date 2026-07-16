@@ -1,0 +1,109 @@
+.manager-visitors-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Layout Grid */
+.visitors-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-xl);
+}
+
+@media (max-width: 900px) {
+  .visitors-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Visitor Cards */
+.visitor-card {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.visitor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
+}
+
+/* Upcoming List */
+.upcoming-item:hover {
+  background-color: var(--bg-main);
+}
+
+.upcoming-item:last-child {
+  border-bottom: none;
+}
+
+/* QR Pass Modal Styles */
+.qr-modal {
+  max-width: 400px;
+  width: 100%;
+}
+
+.qr-pass-container {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-light);
+}
+
+.pass-header {
+  border-bottom: 2px dashed rgba(255,255,255,0.3);
+}
+
+.pass-body {
+  position: relative;
+}
+
+/* Creating a fake CSS QR code pattern for visual effect */
+.mock-qr-code {
+  width: 180px;
+  height: 180px;
+  background-color: white;
+  border: 4px solid #111;
+  padding: 8px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-pattern {
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(45deg, #111 25%, transparent 25%), 
+    linear-gradient(-45deg, #111 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #111 75%), 
+    linear-gradient(-45deg, transparent 75%, #111 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  opacity: 0.9;
+}
+
+.qr-pattern::before, .qr-pattern::after {
+  content: '';
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background: white;
+  border: 6px solid #111;
+}
+
+.qr-pattern::before {
+  top: 10px;
+  left: 10px;
+}
+
+.qr-pattern::after {
+  bottom: 10px;
+  right: 10px;
+}

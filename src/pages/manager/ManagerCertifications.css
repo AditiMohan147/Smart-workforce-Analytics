@@ -1,0 +1,108 @@
+.manager-certs-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Stats Grid */
+.cert-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+/* Dashboard Layout */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--spacing-xl);
+}
+
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Table Styles */
+.table-responsive {
+  overflow-x: auto;
+}
+
+.cert-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.cert-table th, .cert-table td {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.cert-table th {
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background-color: var(--bg-surface);
+}
+
+.cert-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.cert-table tbody tr:hover {
+  background-color: var(--bg-main);
+}
+
+.cert-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.w-max {
+  width: max-content;
+}
+
+/* Action Required Sidebar */
+.alert-card {
+  background-color: var(--bg-surface);
+}
+
+.action-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.action-item {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--border-light);
+  transition: background-color var(--transition-fast);
+}
+
+.action-item:last-child {
+  border-bottom: none;
+}
+
+.action-item:hover {
+  background-color: var(--bg-main);
+}
+
+.btn-success-solid {
+  background-color: var(--status-success);
+  color: white;
+  border: 1px solid var(--status-success);
+  transition: all var(--transition-fast);
+  cursor: default;
+}
+
+.btn-success-solid:hover {
+  background-color: var(--status-success);
+}

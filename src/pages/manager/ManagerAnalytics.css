@@ -1,0 +1,171 @@
+.manager-analytics-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* KPI Grid */
+.analytics-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.kpi-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast);
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+}
+
+.kpi-card.border-primary {
+  border-color: var(--color-primary);
+  background-color: rgba(139, 90, 43, 0.02);
+}
+
+.kpi-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpi-label {
+  margin: 0 0 var(--spacing-xs) 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.kpi-value {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+/* Charts Grid */
+.analytics-charts-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--spacing-xl);
+}
+
+@media (max-width: 1024px) {
+  .analytics-charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .analytics-charts-grid .card.span-2 {
+    grid-column: span 1;
+  }
+}
+
+/* Combo Chart Styling (Productivity vs Leave) */
+.combo-chart-container {
+  display: flex;
+  height: 300px;
+  padding: var(--spacing-md) 0 0 0;
+  border-bottom: 1px solid var(--border-light);
+  border-left: 1px solid var(--border-light);
+  margin-left: 30px;
+  position: relative;
+}
+
+.combo-chart-container .chart-y-axis {
+  position: absolute;
+  left: -30px;
+  top: 0;
+  bottom: 30px; /* Leave room for x-axis labels */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.chart-plot-area {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  width: 100%;
+  height: calc(100% - 30px); /* Leave room for x-axis labels */
+}
+
+.plot-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  width: 12%;
+}
+
+.combo-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 2px;
+  position: relative;
+}
+
+.bar {
+  border-radius: 4px 4px 0 0;
+  transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.leave-bar {
+  width: 30%;
+  opacity: 0.8;
+}
+
+.prod-bar {
+  width: 60%;
+  background-color: var(--color-primary);
+  position: relative;
+  box-shadow: inset 0 -10px 20px rgba(0,0,0,0.1);
+}
+
+.bar-value {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: var(--text-secondary);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.plot-column:hover .bar-value {
+  opacity: 1;
+}
+
+/* Skills Chart */
+.skills-chart {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.skill-fill {
+  transition: width 1s ease-out;
+}
+
+/* Table overrides */
+.table-responsive {
+  overflow-x: auto;
+}

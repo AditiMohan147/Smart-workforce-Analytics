@@ -1,0 +1,118 @@
+.asset-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--spacing-xl);
+}
+
+.asset-main-column, .asset-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.assets-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.asset-item-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  transition: all 0.2s ease;
+}
+
+.asset-item-card:hover {
+  background-color: #f9fafb;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.asset-icon-wrapper {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.asset-details {
+  flex: 1;
+}
+
+.asset-name {
+  margin: 0 0 4px;
+  font-size: var(--font-size-lg);
+  color: var(--text-primary);
+}
+
+.asset-serial {
+  margin: 0 0 12px;
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+  font-family: monospace;
+}
+
+.asset-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.asset-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.asset-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+
+.status-active {
+  background-color: rgba(25, 128, 56, 0.1);
+  color: var(--status-success);
+}
+
+.status-in-repair {
+  background-color: rgba(241, 194, 27, 0.1);
+  color: var(--status-warning);
+}
+
+@media (max-width: 1024px) {
+  .asset-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .asset-item-card {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--spacing-md);
+  }
+
+  .asset-meta {
+    justify-content: center;
+  }
+}
+
+/* Modal styling overrides to reuse some CSS from profile page if needed, 
+   but specific to issue modal */
+.issue-modal {
+  max-width: 500px;
+}
