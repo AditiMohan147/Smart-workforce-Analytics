@@ -11,62 +11,78 @@ export const Profile = () => {
   const [currentStatus, setCurrentStatus] = useState('Available');
   const [isEditModalOpen, setIsEditModalOpen] = useState(location.state?.openEditModal || false);
 
-  const [profileData, setProfileData] = useState({
-    name: '',
-    role: '',
-    bio: '',
-    email: '',
-    phone: '',
-    location: '',
-    emergencyContact: {
+  const loadProfile = () => {
+    const saved = localStorage.getItem('userProfileData');
+    if (saved) return JSON.parse(saved);
+    return {
       name: '',
-      phone: ''
-    },
-    preferences: [],
-    skillData: [],
-    skillTags: [],
-    languages: [],
-    certifications: [],
-    documents: [],
-    currentProject: {
-      name: '',
-      status: '',
-      description: '',
+      pfp: '',
       role: '',
-      started: ''
-    },
-    previousProjects: [],
-    timeline: [],
-    education: {
-      degree: '',
-      school: '',
-      period: ''
-    },
-    goal: {
-      title: '',
-      status: '',
-      progress: 0,
-      missing: ''
-    }
-  });
+      bio: '',
+      email: '',
+      phone: '',
+      location: '',
+      emergencyContact: {
+        name: '',
+        phone: ''
+      },
+      preferences: [],
+      skillData: [],
+      skillTags: [],
+      languages: [],
+      certifications: [],
+      documents: [],
+      currentProject: {
+        name: '',
+        status: '',
+        description: '',
+        role: '',
+        started: ''
+      },
+      previousProjects: [],
+      timeline: [],
+      education: {
+        degree: '',
+        school: '',
+        period: ''
+      },
+      goal: {
+        title: '',
+        status: '',
+        progress: 0,
+        missing: ''
+      }
+    };
+  };
+
+  const [profileData, setProfileData] = useState(loadProfile());
 
   const [formData, setFormData] = useState(profileData);
   
   const handleSaveProfile = (e) => {
     e.preventDefault();
     setProfileData(formData);
+    localStorage.setItem('userProfileData', JSON.stringify(formData));
+    localStorage.setItem('isProfileComplete', 'true');
     setIsEditModalOpen(false);
   };
   
-  const handleUploadDocument = () => {
-    const newDoc = {
-      id: Date.now(),
-      name: `New_Upload_${Math.floor(Math.random() * 1000)}.pdf`,
-      size: `${(Math.random() * 5).toFixed(1)} MB`,
-      date: 'Just now',
-      theme: 'blue'
-    };
-    setFormData({ ...formData, documents: [...formData.documents, newDoc] });
+  const handleUploadDocument = (e) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    const newDocs = Array.from(files).map(file => {
+      const sizeInMB = (file.size / (1024 * 1024)).toFixed(1);
+      return {
+        id: Date.now() + Math.random(),
+        name: file.name,
+        size: sizeInMB < 0.1 ? `${(file.size / 1024).toFixed(0)} KB` : `${sizeInMB} MB`,
+        date: 'Just now',
+        theme: file.name.endsWith('.pdf') ? 'red' : 'blue'
+      };
+    });
+    setFormData({ ...formData, documents: [...formData.documents, ...newDocs] });
+    e.target.value = ''; // Reset input
   };
 
   const getStatusColor = (status) => {
@@ -98,7 +114,13 @@ export const Profile = () => {
       <div className="profile-header glass-panel">
         <div className="profile-banner"></div>
         <div className="profile-info-container">
-          <div className="profile-avatar-large">{profileData.name.split(' ').map(n=>n[0]).join('')}</div>
+          <div className="profile-avatar-large" style={{ overflow: 'hidden' }}>
+            {profileData.pfp ? (
+              <img src={profileData.pfp} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ) : (
+              profileData.name.split(' ').map(n=>n?.[0]).join('')
+            )}
+          </div>
           <div className="profile-titles">
             <h1 className="profile-name">{profileData.name}</h1>
             <p className="profile-role">{profileData.role}</p>
@@ -334,16 +356,48 @@ export const Profile = () => {
               <form onSubmit={handleSaveProfile} className="plain-content-area">
                   <div className="tab-pane animate-fade-in">
                     <h3 className="tab-pane-title">Basic Information</h3>
-                    <div className="form-group"><label>Name</label><input type="text" className="form-control" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required /></div>
-                    <div className="form-group"><label>Role</label><input type="text" className="form-control" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})} required /></div>
-                    <div className="form-group"><label>Bio</label><textarea className="form-control" rows="3" value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})} required></textarea></div>
-                    <div className="form-group"><label>Email</label><input type="email" className="form-control" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required /></div>
-                    <div className="form-group"><label>Phone</label><input type="tel" className="form-control" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} required /></div>
-                    <div className="form-group"><label>Location</label><input type="text" className="form-control" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} required /></div>
+                    <div className="form-group">
+                      <label>Profile Picture</label>
+                      <div className="flex items-center gap-md">
+                        <label className="btn btn-outline cursor-pointer" style={{ margin: 0 }}>
+                          <span>Choose Photo</span>
+                          <input 
+                            type="file" 
+                            accept="image/*"
+                            style={{ display: 'none' }}
+                            onChange={(e) => {
+                              const file = e.target.files[0];
+                              if (file) {
+                                const reader = new FileReader();
+                                reader.onloadend = () => {
+                                  setFormData({...formData, pfp: reader.result});
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }} 
+                          />
+                        </label>
+                        {formData.pfp && (
+                          <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+                            <img src={formData.pfp} alt="Preview" style={{width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-color)'}} />
+                            <span className="text-xs text-tertiary">Image selected</span>
+                            <button type="button" className="icon-btn text-error" onClick={() => setFormData({...formData, pfp: ''})}>
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="form-group"><label>Name</label><input type="text" className="form-control" placeholder="Enter your full name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required /></div>
+                    <div className="form-group"><label>Role</label><input type="text" className="form-control" placeholder="e.g. Software Engineer" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})} required /></div>
+                    <div className="form-group"><label>Bio</label><textarea className="form-control" rows="3" placeholder="Tell us about yourself..." value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})} required></textarea></div>
+                    <div className="form-group"><label>Email</label><input type="email" className="form-control" placeholder="your.email@example.com" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required /></div>
+                    <div className="form-group"><label>Phone</label><input type="tel" className="form-control" placeholder="+1 (555) 000-0000" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} required /></div>
+                    <div className="form-group"><label>Location</label><input type="text" className="form-control" placeholder="City, State" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} required /></div>
                     
                     <h3 className="tab-pane-title mt-md">Emergency Contact</h3>
-                    <div className="form-group"><label>Contact Name & Details</label><input type="text" className="form-control" value={formData.emergencyContact.name} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, name: e.target.value}})} required /></div>
-                    <div className="form-group"><label>Contact Phone</label><input type="text" className="form-control" value={formData.emergencyContact.phone} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, phone: e.target.value}})} required /></div>
+                    <div className="form-group"><label>Contact Name & Details</label><input type="text" className="form-control" placeholder="Emergency contact name" value={formData.emergencyContact.name} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, name: e.target.value}})} required /></div>
+                    <div className="form-group"><label>Contact Phone</label><input type="text" className="form-control" placeholder="Emergency contact phone number" value={formData.emergencyContact.phone} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, phone: e.target.value}})} required /></div>
                   </div>
                   
                   <hr style={{ margin: '30px 0', borderColor: 'var(--border-color)', opacity: 0.5 }} />
@@ -353,7 +407,7 @@ export const Profile = () => {
                     <div className="array-edit-list">
                       {formData.skillData.map((skill, index) => (
                         <div key={index} className="array-edit-item">
-                          <input type="text" className="form-control" value={skill.subject} onChange={(e) => {
+                          <input type="text" className="form-control" placeholder="Skill name" value={skill.subject} onChange={(e) => {
                             const newSkills = [...formData.skillData];
                             newSkills[index].subject = e.target.value;
                             setFormData({...formData, skillData: newSkills});
@@ -373,7 +427,7 @@ export const Profile = () => {
                       ))}
                     </div>
                     <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
-                      setFormData({...formData, skillData: [...formData.skillData, { subject: 'New Skill', A: 50, fullMark: 100 }]});
+                      setFormData({...formData, skillData: [...formData.skillData, { subject: '', A: 50, fullMark: 100 }]});
                     }}>
                       <Plus size={14} /> Add Skill
                     </button>
@@ -388,12 +442,12 @@ export const Profile = () => {
                     <div className="array-edit-list">
                       {formData.languages.map((lang, index) => (
                         <div key={lang.id} className="array-edit-item">
-                          <input type="text" className="form-control" value={lang.name} onChange={(e) => {
+                          <input type="text" className="form-control" placeholder="Language" value={lang.name} onChange={(e) => {
                             const newLangs = [...formData.languages];
                             newLangs[index].name = e.target.value;
                             setFormData({...formData, languages: newLangs});
                           }} />
-                          <input type="text" className="form-control" value={lang.level} onChange={(e) => {
+                          <input type="text" className="form-control" placeholder="Level (e.g. Beginner)" value={lang.level} onChange={(e) => {
                             const newLangs = [...formData.languages];
                             newLangs[index].level = e.target.value;
                             setFormData({...formData, languages: newLangs});
@@ -408,7 +462,7 @@ export const Profile = () => {
                       ))}
                     </div>
                     <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
-                      setFormData({...formData, languages: [...formData.languages, { id: Date.now(), name: 'New Language', proficiency: 50, level: 'Beginner' }]});
+                      setFormData({...formData, languages: [...formData.languages, { id: Date.now(), name: '', proficiency: 50, level: '' }]});
                     }}>
                       <Plus size={14} /> Add Language
                     </button>
@@ -458,7 +512,7 @@ export const Profile = () => {
                       ))}
                     </div>
                     <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
-                      setFormData({...formData, previousProjects: [...formData.previousProjects, { id: Date.now(), name: 'New Project', period: '2026 - Present', description: 'Project description.', tags: ['React'], theme: 'primary' }]});
+                      setFormData({...formData, previousProjects: [...formData.previousProjects, { id: Date.now(), name: '', period: '', description: '', tags: [], theme: 'primary' }]});
                     }}>
                       <Plus size={14} /> Add Project
                     </button>
@@ -494,7 +548,7 @@ export const Profile = () => {
                       ))}
                     </div>
                     <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
-                      setFormData({...formData, timeline: [...formData.timeline, { id: Date.now(), title: 'New Event', date: 'Jan 2026', desc: 'Description of event.', icon: 'Star' }]});
+                      setFormData({...formData, timeline: [...formData.timeline, { id: Date.now(), title: '', date: '', desc: '', icon: 'Star' }]});
                     }}>
                       <Plus size={14} /> Add Event
                     </button>
@@ -530,11 +584,17 @@ export const Profile = () => {
                       ))}
                     </div>
 
-                    <div className="upload-dropzone mt-md" onClick={handleUploadDocument}>
+                    <label className="upload-dropzone mt-md" style={{ display: 'flex', cursor: 'pointer' }}>
                       <Upload size={32} className="text-tertiary mb-sm" />
-                      <p className="m-0 font-medium text-secondary">Click to simulate document upload</p>
-                      <p className="m-0 text-xs text-tertiary">Mock upload feature for demonstration</p>
-                    </div>
+                      <p className="m-0 font-medium text-secondary">Click to choose documents</p>
+                      <p className="m-0 text-xs text-tertiary">Select PDF, Word, or other files (e.g., Resume, Certifications, etc.)</p>
+                      <input 
+                        type="file" 
+                        multiple 
+                        style={{ display: 'none' }}
+                        onChange={handleUploadDocument}
+                      />
+                    </label>
                   </div>
 
                 <div className="modal-footer mt-lg">

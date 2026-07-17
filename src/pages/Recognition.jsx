@@ -10,7 +10,7 @@ const MOCK_AWARDS = [
     title: 'Employee of the Month',
     date: 'Dec 2025',
     description: 'Awarded for outstanding contribution to the Q4 release.',
-    icon: <Trophy size={48} />,
+    icon: <Trophy size={40} color="#b8860b" strokeWidth={2.5} />,
     color: 'gold'
   },
   {
@@ -18,7 +18,7 @@ const MOCK_AWARDS = [
     title: 'Innovation Champion',
     date: 'Aug 2025',
     description: 'Recognized for proposing the new micro-frontend architecture.',
-    icon: <Star size={48} />,
+    icon: <Star size={40} color="#696969" strokeWidth={2.5} />,
     color: 'silver'
   },
   {
@@ -26,7 +26,7 @@ const MOCK_AWARDS = [
     title: 'Team Player Award',
     date: 'Mar 2024',
     description: 'For exceptional mentorship and support during the onboarding of new hires.',
-    icon: <Heart size={48} />,
+    icon: <Heart size={40} color="#a0522d" strokeWidth={2.5} />,
     color: 'bronze'
   }
 ];
@@ -122,8 +122,10 @@ export const Recognition = () => {
             <div className="awards-grid">
               {MOCK_AWARDS.map(award => (
                 <div key={award.id} className={`award-card award-${award.color}`}>
-                  <div className="award-icon-wrapper">
-                    {award.icon}
+                  <div className="award-icon-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '2rem' }}>
+                    {award.id === 1 && <>🏆 <Trophy size={40} color="#b8860b" fill="#b8860b" strokeWidth={2} /></>}
+                    {award.id === 2 && <>🏆 <Trophy size={40} color="#696969" fill="#696969" strokeWidth={2} /></>}
+                    {award.id === 3 && <>🏆 <Trophy size={40} color="#a0522d" fill="#a0522d" strokeWidth={2} /></>}
                   </div>
                   <h3 className="award-title">{award.title}</h3>
                   <p className="award-date">{award.date}</p>

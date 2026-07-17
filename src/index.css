@@ -1,3 +1,5 @@
+@import './components/ui/Button.css';
+
 :root {
   /* Core Colors */
   --color-primary: #8B5A2B; /* Brown */
@@ -115,6 +117,17 @@ a:hover {
 .gap-sm { gap: var(--spacing-sm); }
 .gap-md { gap: var(--spacing-md); }
 .gap-lg { gap: var(--spacing-lg); }
+
+.mt-xs { margin-top: var(--spacing-xs) !important; }
+.mt-sm { margin-top: var(--spacing-sm) !important; }
+.mt-md { margin-top: var(--spacing-md) !important; }
+.mt-lg { margin-top: var(--spacing-lg) !important; }
+.mb-xs { margin-bottom: var(--spacing-xs) !important; }
+.mb-sm { margin-bottom: var(--spacing-sm) !important; }
+.mb-md { margin-bottom: var(--spacing-md) !important; }
+.mb-lg { margin-bottom: var(--spacing-lg) !important; }
+.mb-xl { margin-bottom: var(--spacing-xl) !important; }
+.mt-xl { margin-top: var(--spacing-xl) !important; }
 
 /* Typography */
 h1, h2, h3, h4, h5, h6 {

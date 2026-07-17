@@ -131,19 +131,21 @@ export const Opportunities = () => {
 
       {activeTab === 'marketplace' && (
         <div className="marketplace-tab">
-          <div className="filters-bar flex gap-md mb-lg">
-            <div className="search-input-container flex-1">
-              <Search size={18} className="search-icon" />
+          <div className="filters-bar" style={{ display: 'flex', gap: '16px', marginBottom: '24px' }}>
+            <div className="search-input-container" style={{ flex: 1, position: 'relative' }}>
+              <Search size={18} className="search-icon" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
               <input 
                 type="text" 
                 placeholder="Search opportunities by keyword..." 
-                className="search-input form-control w-full pl-xl"
+                className="search-input form-control"
+                style={{ width: '100%', paddingLeft: '36px', borderRadius: '20px', border: '1px solid #9ca3af' }}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <select 
               className="form-control"
+              style={{ width: '200px', flexShrink: 0, borderRadius: '20px', border: '1px solid #9ca3af' }}
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
             >

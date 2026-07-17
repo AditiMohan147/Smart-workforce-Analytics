@@ -37,12 +37,18 @@ import { ManagerVisitors } from './pages/manager/ManagerVisitors';
 import { ManagerAnalytics } from './pages/manager/ManagerAnalytics';
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [userRole, setUserRole] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return localStorage.getItem('isAuthenticated') === 'true';
+  });
+  const [userRole, setUserRole] = useState(() => {
+    return localStorage.getItem('userRole');
+  });
 
   const handleLogin = (role) => {
     setIsAuthenticated(true);
     setUserRole(role);
+    localStorage.setItem('isAuthenticated', 'true');
+    localStorage.setItem('userRole', role);
   };
 
   return (

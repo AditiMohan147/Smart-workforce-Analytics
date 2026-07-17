@@ -102,7 +102,7 @@ export const Certifications = () => {
                 const { icon, color } = getStatusConfig(dynamicStatus);
                 
                 return (
-                  <div key={cert.id} className="cert-card">
+                  <div key={cert.id} className="cert-card" style={{ border: '1px solid var(--color-primary)' }}>
                     <div className="cert-header">
                       <div className="cert-icon-wrapper">
                         <Award size={28} />

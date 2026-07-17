@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -72,7 +72,23 @@ const managerMoreModules = [
 
 export const Sidebar = ({ userRole }) => {
   const [isMoreModalOpen, setIsMoreModalOpen] = useState(false);
+  const [isExitModalOpen, setIsExitModalOpen] = useState(false);
+  const [exitState, setExitState] = useState(null);
   const navigate = useNavigate();
+
+  const handleLeave = () => {
+    setIsExitModalOpen(false);
+    navigate('/');
+  };
+
+  const handleExit = () => {
+    setExitState('thankyou');
+    setTimeout(() => {
+      setExitState(null);
+      setIsExitModalOpen(false);
+      navigate('/');
+    }, 2000);
+  };
 
   const isManager = userRole === 'Manager';
   const activeNavItems = isManager ? managerNavItems : employeeNavItems;
@@ -110,13 +126,14 @@ export const Sidebar = ({ userRole }) => {
         </button>
 
         {!isManager && (
-          <NavLink 
-            to="/leave-exit"
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          <button 
+            onClick={() => setIsExitModalOpen(true)}
+            className="nav-item"
+            style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px', color: '#888' }}
           >
             <LogOut size={20} />
-            <span className="nav-label">Leave & Exit</span>
-          </NavLink>
+            <span className="nav-label" style={{ fontWeight: '500' }}>Leave & Exit</span>
+          </button>
         )}
 
         {isManager && (
@@ -159,6 +176,81 @@ export const Sidebar = ({ userRole }) => {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {isExitModalOpen && (
+        <div className="modules-modal-overlay" style={{ display: 'flex', alignItems: 'center', justifyItems: 'center', zIndex: 1000, backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <div className="modules-modal-content" style={{ maxWidth: '400px', margin: '0 auto', textAlign: 'center', padding: '32px', backgroundColor: '#fff', borderRadius: '12px' }}>
+            {exitState === 'thankyou' ? (
+              <div className="thank-you-state animate-fade-in">
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
+                  <svg width="100%" height="auto" viewBox="0 0 300 140" style={{ maxWidth: '300px' }} fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g transform="translate(30, 0)">
+                      {/* Heart top right */}
+                      <path d="M220 15 C 220 10, 225 10, 230 15 L 225 22 L 220 15 Z" fill="#9fa6af"/>
+                      
+                      {/* Semicircle */}
+                      <path d="M120 10 C 180 10, 205 60, 205 95 L 35 95 C 35 60, 60 10, 120 10 Z" fill="#ebc488" />
+                      
+                      {/* Desk Base */}
+                      <rect x="40" y="60" width="160" height="4" fill="#7b4213"/>
+                      <rect x="40" y="66" width="160" height="4" fill="#7b4213"/>
+                      
+                      {/* Desk Left Cabinet */}
+                      <rect x="45" y="70" width="40" height="25" fill="#7b4213" stroke="#fff" strokeWidth="1.5" />
+                      <line x1="45" y1="78" x2="85" y2="78" stroke="#fff" strokeWidth="1.5" />
+                      <line x1="45" y1="86" x2="85" y2="86" stroke="#fff" strokeWidth="1.5" />
+                      <line x1="55" y1="74" x2="75" y2="74" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+                      <line x1="55" y1="82" x2="75" y2="82" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+                      
+                      {/* Desk Right Cabinet */}
+                      <rect x="155" y="70" width="40" height="25" fill="#7b4213" stroke="#fff" strokeWidth="1.5" />
+                      <line x1="155" y1="78" x2="195" y2="78" stroke="#fff" strokeWidth="1.5" />
+                      <line x1="155" y1="86" x2="195" y2="86" stroke="#fff" strokeWidth="1.5" />
+                      <line x1="165" y1="74" x2="185" y2="74" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+                      <line x1="165" y1="82" x2="185" y2="82" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+                      
+                      {/* Monitor/Lamp Left */}
+                      <path d="M70 60 L 70 55 C 70 50, 85 50, 85 55 L 85 60" fill="none" stroke="#7b4213" strokeWidth="2" />
+                      <circle cx="85" cy="55" r="4" fill="#7b4213" />
+                      <rect x="55" y="50" width="10" height="10" fill="#7b4213" />
+
+                      {/* Plant Right */}
+                      <rect x="175" y="55" width="10" height="10" fill="#7b4213" />
+                      <path d="M180 55 C 170 40, 185 30, 180 55" fill="none" stroke="#7b4213" strokeWidth="2" />
+                      <path d="M180 55 C 195 40, 190 35, 180 55" fill="none" stroke="#7b4213" strokeWidth="2" />
+                      
+                      {/* Chair */}
+                      <path d="M100 45 C 100 40, 105 35, 110 35 L 125 35 C 130 35, 135 40, 135 45 L 138 75 L 97 75 Z" fill="#7b4213" stroke="#fff" strokeWidth="1.5"/>
+                      <rect x="115" y="75" width="5" height="20" fill="#7b4213" />
+                      <line x1="105" y1="95" x2="130" y2="95" stroke="#7b4213" strokeWidth="3" strokeLinecap="round" />
+                      
+                      {/* Text */}
+                      <text x="120" y="125" fontSize="24" fontFamily="sans-serif" fontWeight="900" fill="#7b4213" textAnchor="middle" letterSpacing="2">SMARTWORKFORCE</text>
+                    </g>
+                  </svg>
+                </div>
+                <h2 style={{ color: '#7b512c', marginBottom: '8px' }}>Thank you</h2>
+                <p style={{ color: '#666' }}>for working with us.</p>
+              </div>
+            ) : (
+              <div className="exit-options animate-fade-in">
+                <h2 style={{ marginBottom: '24px', color: '#333' }}>Leave or Exit?</h2>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <button onClick={handleLeave} style={{ padding: '14px', backgroundColor: '#f5f5f5', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold', transition: 'background 0.2s' }}>
+                    Leave (Log out)
+                  </button>
+                  <button onClick={handleExit} style={{ padding: '14px', backgroundColor: '#a52a2a', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold', transition: 'background 0.2s' }}>
+                    Exit completely (Delete account)
+                  </button>
+                  <button onClick={() => setIsExitModalOpen(false)} style={{ padding: '10px', background: 'none', border: 'none', color: '#888', cursor: 'pointer', marginTop: '4px', textDecoration: 'underline' }}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

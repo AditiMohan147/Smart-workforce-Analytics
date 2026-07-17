@@ -34,10 +34,21 @@
   box-shadow: var(--shadow-sm);
 }
 
+.seat-page {
+  width: 100%;
+}
+
+.seat-content {
+  width: 100%;
+  display: block;
+}
+
 .desk-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
   gap: var(--spacing-xl);
+  width: 100%;
+  min-width: 100%;
 }
 
 .desk-card-body {
@@ -98,12 +109,6 @@
   color: var(--text-secondary);
 }
 
-.amenity-list li::before {
-  content: '✓';
-  color: var(--status-success);
-  margin-right: 8px;
-  font-weight: bold;
-}
 
 .search-input-wrapper {
   position: relative;

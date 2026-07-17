@@ -87,7 +87,7 @@ export const AssetManagement = () => {
     <div className="asset-page animate-fade-in">
       <div className="page-header mb-xl">
         <h1 className="text-2xl font-bold text-primary-color m-0">Employee Asset Management</h1>
-        <p className="text-secondary mt-sm">View assigned assets, request repairs, and check asset history.</p>
+        <p className="text-secondary mt-sm" style={{ marginBottom: '32px' }}>View assigned assets, request repairs, and check asset history.</p>
       </div>
 
       <div className="asset-grid">

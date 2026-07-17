@@ -12,6 +12,7 @@ import {
   Mail,
   MessageSquare
 } from 'lucide-react';
+import { ChatModal } from '../components/ui/ChatModal';
 import './EmployeeAvailability.css';
 
 // Mock Data
@@ -43,6 +44,7 @@ export const EmployeeAvailability = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All');
+  const [activeChatEmployee, setActiveChatEmployee] = useState(null);
 
   const departments = ['All', ...Array.from(new Set(mockEmployees.map(e => e.department)))];
   const statuses = ['All', ...Object.keys(statusConfig)];
@@ -171,8 +173,8 @@ export const EmployeeAvailability = () => {
                 </div>
                 
                 <div className="card-actions">
-                  <button className="action-btn" title="Message"><MessageSquare size={16} /></button>
-                  <button className="action-btn" title="Email"><Mail size={16} /></button>
+                  <button className="action-btn" title="Message" onClick={() => setActiveChatEmployee(employee)}><MessageSquare size={16} /></button>
+                  <button className="action-btn" title="Email" onClick={() => window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${employee.name.toLowerCase().replace(' ', '.')}@example.com`, '_blank')}><Mail size={16} /></button>
                   <button className={`action-btn primary ${employee.status !== 'Available' ? 'disabled' : ''}`} disabled={employee.status !== 'Available'}>
                     Assign Task
                   </button>
@@ -186,6 +188,13 @@ export const EmployeeAvailability = () => {
           </div>
         )}
       </div>
+
+      {activeChatEmployee && (
+        <ChatModal 
+          employee={activeChatEmployee} 
+          onClose={() => setActiveChatEmployee(null)} 
+        />
+      )}
     </div>
   );
 };

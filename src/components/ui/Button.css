@@ -4,11 +4,13 @@
   justify-content: center;
   font-family: var(--font-family);
   font-weight: 500;
-  border-radius: var(--radius-md);
+  border-radius: 9999px;
   border: 1px solid transparent;
   cursor: pointer;
   transition: all var(--transition-fast);
   outline: none;
+  padding: 0.5rem 1.25rem; /* Default padding for nicely proportioned pill buttons */
+  font-size: var(--font-size-base);
 }
 
 .btn:focus-visible {
