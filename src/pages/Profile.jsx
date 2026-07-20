@@ -2,16 +2,60 @@ import React, { useState } from 'react';
 import { Card, CardHeader, CardBody } from '../components/ui/Card';
 import { useLocation } from 'react-router-dom';
 import { Timeline, TimelineItem } from '../components/ui/Timeline';
-import { Mail, Phone, MapPin, Briefcase, GraduationCap, Award, Star, AlertCircle, Globe, FileText, Download, FolderKanban, CheckCircle, Clock, Edit2, X, Plus, Trash2, Upload } from 'lucide-react';
+import { Mail, Phone, MapPin, Briefcase, GraduationCap, Award, Star, AlertCircle, Globe, FileText, Download, FolderKanban, CheckCircle, Clock, Edit2, X, Plus, Trash2, Upload, User } from 'lucide-react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import './Profile.css';
 
 export const Profile = () => {
   const location = useLocation();
-  const [currentStatus, setCurrentStatus] = useState('Available');
+  const readOnlyEmployee = location.state?.employee;
+
+  const [currentStatus, setCurrentStatus] = useState(readOnlyEmployee?.status || 'Available');
   const [isEditModalOpen, setIsEditModalOpen] = useState(location.state?.openEditModal || false);
+  const [imgError, setImgError] = useState(false);
 
   const loadProfile = () => {
+    if (readOnlyEmployee) {
+      return {
+        name: readOnlyEmployee.name || '',
+        pfp: readOnlyEmployee.avatar || '',
+        role: readOnlyEmployee.role || '',
+        bio: readOnlyEmployee.bio || 'Employee bio and details...',
+        email: readOnlyEmployee.email || '',
+        phone: readOnlyEmployee.phone || '',
+        location: readOnlyEmployee.location || '',
+        emergencyContact: {
+          name: 'N/A',
+          phone: 'N/A'
+        },
+        preferences: [],
+        skillData: readOnlyEmployee.skills?.map(s => ({ subject: s, A: 80, fullMark: 100 })) || [],
+        skillTags: readOnlyEmployee.skills || [],
+        languages: [],
+        certifications: readOnlyEmployee.certs?.map((c, i) => ({ id: i, name: c, year: '2025', theme: 'primary' })) || [],
+        documents: [],
+        currentProject: {
+          name: readOnlyEmployee.project || 'Unassigned',
+          status: 'In Progress',
+          description: 'Currently working on key deliverables for the department.',
+          role: readOnlyEmployee.role || '',
+          started: readOnlyEmployee.joinDate || ''
+        },
+        previousProjects: [],
+        timeline: readOnlyEmployee.timeline?.map(t => ({ id: t.id, title: t.title, date: t.date, desc: t.description || '', icon: 'CheckCircle' })) || [],
+        education: {
+          degree: 'Bachelor of Science',
+          school: 'University',
+          period: '2016 - 2020'
+        },
+        goal: {
+          title: 'Senior Position',
+          status: 'On Track',
+          progress: 60,
+          missing: 'Leadership'
+        }
+      };
+    }
     const saved = localStorage.getItem('userProfileData');
     if (saved) return JSON.parse(saved);
     return {
@@ -64,6 +108,7 @@ export const Profile = () => {
     setProfileData(formData);
     localStorage.setItem('userProfileData', JSON.stringify(formData));
     localStorage.setItem('isProfileComplete', 'true');
+    window.dispatchEvent(new Event('profileUpdated'));
     setIsEditModalOpen(false);
   };
   
@@ -115,10 +160,15 @@ export const Profile = () => {
         <div className="profile-banner"></div>
         <div className="profile-info-container">
           <div className="profile-avatar-large" style={{ overflow: 'hidden' }}>
-            {profileData.pfp ? (
-              <img src={profileData.pfp} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            {profileData.pfp && !imgError ? (
+              <img 
+                src={profileData.pfp} 
+                alt="Profile" 
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                onError={() => setImgError(true)}
+              />
             ) : (
-              profileData.name.split(' ').map(n=>n?.[0]).join('')
+              <User size={64} color="#9ca3af" />
             )}
           </div>
           <div className="profile-titles">
@@ -126,23 +176,29 @@ export const Profile = () => {
             <p className="profile-role">{profileData.role}</p>
             <div className="profile-status" style={{ backgroundColor: statusStyle.bg, color: statusStyle.text }}>
               <span className="status-dot" style={{ backgroundColor: statusStyle.dot }}></span>
-              <select 
-                value={currentStatus} 
-                onChange={(e) => setCurrentStatus(e.target.value)}
-                className="status-select"
-                style={{ color: statusStyle.text }}
-              >
-                <option value="Available">Available</option>
-                <option value="Busy">Busy</option>
-                <option value="In a Meeting">In a Meeting</option>
-                <option value="Working from Home">Working from Home</option>
-                <option value="On Leave">On Leave</option>
-              </select>
+              {readOnlyEmployee ? (
+                <span className="status-text" style={{ padding: '0 8px', fontSize: '0.875rem', fontWeight: '500' }}>{currentStatus}</span>
+              ) : (
+                <select 
+                  value={currentStatus} 
+                  onChange={(e) => setCurrentStatus(e.target.value)}
+                  className="status-select"
+                  style={{ color: statusStyle.text }}
+                >
+                  <option value="Available">Available</option>
+                  <option value="Busy">Busy</option>
+                  <option value="In a Meeting">In a Meeting</option>
+                  <option value="Working from Home">Working from Home</option>
+                  <option value="On Leave">On Leave</option>
+                </select>
+              )}
             </div>
           </div>
-          <button className="edit-profile-btn" onClick={() => setIsEditModalOpen(true)}>
-            <Edit2 size={16} /> Edit Profile
-          </button>
+          {!readOnlyEmployee && (
+            <button className="edit-profile-btn" onClick={() => setIsEditModalOpen(true)}>
+              <Edit2 size={16} /> Edit Profile
+            </button>
+          )}
         </div>
       </div>
 

@@ -11,12 +11,12 @@ export const RoleSelection = ({ onLogin }) => {
     const isProfileComplete = localStorage.getItem('isProfileComplete') === 'true';
     if (role === 'Employee') {
       if (!isProfileComplete) {
-        navigate('/profile', { state: { openEditModal: true } });
+        navigate('/profile', { state: { openEditModal: true }, replace: true });
       } else {
-        navigate('/dashboard');
+        navigate('/dashboard', { replace: true });
       }
     } else {
-      navigate('/manager/dashboard');
+      navigate('/manager/dashboard', { replace: true });
     }
   };
 

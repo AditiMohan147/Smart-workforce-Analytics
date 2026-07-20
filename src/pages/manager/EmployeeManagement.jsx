@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Filter, X, ChevronRight, Mail, MessageSquare, MapPin, Award, Layers, Calendar } from 'lucide-react';
-import { Timeline } from '../../components/ui/Timeline';
+import { useNavigate } from 'react-router-dom';
+import { Search, Filter, ChevronRight, Mail, MapPin, Award, Calendar } from 'lucide-react';
 import './EmployeeManagement.css';
 
 // Mock Data
@@ -56,11 +56,10 @@ const mockEmployees = [
 ];
 
 export const EmployeeManagement = () => {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [selectedEmployee, setSelectedEmployee] = useState(null);
-  const [activeTab, setActiveTab] = useState('profile');
 
   const departments = ['All', ...Array.from(new Set(mockEmployees.map(e => e.department)))];
   const statuses = ['All', ...Array.from(new Set(mockEmployees.map(e => e.status)))];
@@ -75,11 +74,6 @@ export const EmployeeManagement = () => {
     });
   }, [searchTerm, departmentFilter, statusFilter]);
 
-  const closeDrawer = () => {
-    setSelectedEmployee(null);
-    setActiveTab('profile'); // reset tab on close
-  };
-
   const getStatusColor = (status) => {
     switch(status) {
       case 'Available': return 'bg-success';
@@ -91,7 +85,7 @@ export const EmployeeManagement = () => {
   };
 
   return (
-    <div className={`employee-management-page ${selectedEmployee ? 'drawer-open' : ''} fade-in`}>
+    <div className={`employee-management-page fade-in`}>
       <div className="page-header mb-xl">
         <h1 className="text-3xl font-bold m-0 text-primary-color">Employee Management</h1>
         <p className="text-secondary mt-sm">Search, filter, and view detailed information for all team members.</p>
@@ -143,8 +137,9 @@ export const EmployeeManagement = () => {
           filteredEmployees.map(emp => (
             <div 
               key={emp.id} 
-              className={`directory-card ${selectedEmployee?.id === emp.id ? 'selected' : ''}`}
-              onClick={() => setSelectedEmployee(emp)}
+              className="directory-card hover-lift"
+              onClick={() => navigate(`/manager/employees/${emp.id}`, { state: { employee: emp } })}
+              style={{ cursor: 'pointer' }}
             >
               <div className="card-top">
                 <div className="emp-avatar">{emp.avatar}</div>
@@ -170,113 +165,6 @@ export const EmployeeManagement = () => {
           </div>
         )}
       </div>
-
-      {/* Side Drawer */}
-      <div className={`emp-drawer ${selectedEmployee ? 'open' : ''}`}>
-        {selectedEmployee && (
-          <>
-            <div className="drawer-header">
-              <div className="flex items-center gap-md">
-                <div className="drawer-avatar">{selectedEmployee.avatar}</div>
-                <div>
-                  <h2 className="m-0 text-xl font-bold">{selectedEmployee.name}</h2>
-                  <p className="m-0 text-secondary">{selectedEmployee.role}</p>
-                </div>
-              </div>
-              <button className="icon-btn close-drawer" onClick={closeDrawer}><X size={24} /></button>
-            </div>
-
-            <div className="drawer-tabs">
-              <button 
-                className={`drawer-tab ${activeTab === 'profile' ? 'active' : ''}`}
-                onClick={() => setActiveTab('profile')}
-              >
-                Profile
-              </button>
-              <button 
-                className={`drawer-tab ${activeTab === 'skills' ? 'active' : ''}`}
-                onClick={() => setActiveTab('skills')}
-              >
-                Skills & Certs
-              </button>
-              <button 
-                className={`drawer-tab ${activeTab === 'timeline' ? 'active' : ''}`}
-                onClick={() => setActiveTab('timeline')}
-              >
-                Timeline
-              </button>
-            </div>
-
-            <div className="drawer-content">
-              {activeTab === 'profile' && (
-                <div className="tab-pane animate-fade-in">
-                  <div className="info-group">
-                    <h4 className="info-label">Contact Information</h4>
-                    <p className="flex items-center gap-sm mb-sm"><Mail size={16} className="text-secondary"/> {selectedEmployee.email}</p>
-                    <p className="flex items-center gap-sm"><MapPin size={16} className="text-secondary"/> {selectedEmployee.location}</p>
-                  </div>
-                  
-                  <div className="info-group">
-                    <h4 className="info-label">Current Status</h4>
-                    <div className="flex items-center gap-sm">
-                      <span className={`status-dot ${getStatusColor(selectedEmployee.status)}`}></span>
-                      <span>{selectedEmployee.status}</span>
-                    </div>
-                  </div>
-
-                  <div className="info-group">
-                    <h4 className="info-label">Assignment</h4>
-                    <p><strong>Department:</strong> {selectedEmployee.department}</p>
-                    <p><strong>Current Project:</strong> {selectedEmployee.project}</p>
-                    <p><strong>Joined:</strong> {selectedEmployee.joinDate}</p>
-                  </div>
-
-                  <div className="drawer-actions mt-xl flex gap-md">
-                    <button className="btn btn-primary flex-1 flex justify-center items-center gap-sm"><MessageSquare size={18}/> Message</button>
-                    <button className="btn btn-outline flex-1 flex justify-center items-center gap-sm"><Calendar size={18}/> Schedule</button>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'skills' && (
-                <div className="tab-pane animate-fade-in">
-                  <div className="info-group mb-xl">
-                    <h4 className="info-label flex items-center gap-sm mb-md"><Layers size={18}/> Top Skills</h4>
-                    <div className="flex flex-wrap gap-sm">
-                      {selectedEmployee.skills.map((skill, idx) => (
-                        <span key={idx} className="skill-badge">{skill}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="info-group">
-                    <h4 className="info-label flex items-center gap-sm mb-md"><Award size={18}/> Certifications</h4>
-                    {selectedEmployee.certs.length > 0 ? (
-                      <ul className="cert-list">
-                        {selectedEmployee.certs.map((cert, idx) => (
-                          <li key={idx} className="cert-item">{cert}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-secondary text-sm italic">No certifications uploaded.</p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'timeline' && (
-                <div className="tab-pane animate-fade-in">
-                  <h4 className="info-label mb-lg">Employee Journey</h4>
-                  <Timeline events={selectedEmployee.timeline} />
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-      
-      {/* Drawer Overlay for Mobile/Smaller Screens */}
-      {selectedEmployee && <div className="drawer-overlay" onClick={closeDrawer}></div>}
     </div>
   );
 };

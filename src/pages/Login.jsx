@@ -11,7 +11,7 @@ export const Login = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (email && password) {
-      navigate('/role-selection');
+      navigate('/role-selection', { replace: true });
     }
   };
 

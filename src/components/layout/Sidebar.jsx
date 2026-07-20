@@ -74,11 +74,26 @@ export const Sidebar = ({ userRole }) => {
   const [isMoreModalOpen, setIsMoreModalOpen] = useState(false);
   const [isExitModalOpen, setIsExitModalOpen] = useState(false);
   const [exitState, setExitState] = useState(null);
+  const [profileData, setProfileData] = useState(() => {
+    const saved = localStorage.getItem('userProfileData');
+    return saved ? JSON.parse(saved) : null;
+  });
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleProfileUpdate = () => {
+      const saved = localStorage.getItem('userProfileData');
+      if (saved) setProfileData(JSON.parse(saved));
+    };
+    window.addEventListener('profileUpdated', handleProfileUpdate);
+    return () => window.removeEventListener('profileUpdated', handleProfileUpdate);
+  }, []);
 
   const handleLeave = () => {
     setIsExitModalOpen(false);
-    navigate('/');
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('userRole');
+    window.location.href = '/login';
   };
 
   const handleExit = () => {
@@ -86,7 +101,9 @@ export const Sidebar = ({ userRole }) => {
     setTimeout(() => {
       setExitState(null);
       setIsExitModalOpen(false);
-      navigate('/');
+      localStorage.removeItem('isAuthenticated');
+      localStorage.removeItem('userRole');
+      window.location.href = '/login';
     }, 2000);
   };
 
@@ -137,22 +154,31 @@ export const Sidebar = ({ userRole }) => {
         )}
 
         {isManager && (
-          <NavLink 
-            to="/manager/exit"
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          <button 
+            onClick={() => setIsExitModalOpen(true)}
+            className="nav-item"
+            style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px', color: '#888' }}
           >
             <LogOut size={20} />
-            <span className="nav-label">Exit Management</span>
-          </NavLink>
+            <span className="nav-label" style={{ fontWeight: '500' }}>Exit Management</span>
+          </button>
         )}
       </nav>
       
       <div className="sidebar-footer">
         <div className="user-mini-profile">
-          <div className="avatar">{isManager ? 'AS' : 'JD'}</div>
+          {profileData?.pfp ? (
+            <img src={profileData.pfp} alt="Profile" className="avatar" style={{ objectFit: 'cover', padding: 0 }} />
+          ) : (
+            <div className="avatar">
+              {(profileData?.name && profileData.name.trim() !== '') 
+                ? profileData.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() 
+                : (isManager ? 'AS' : 'JD')}
+            </div>
+          )}
           <div className="user-info">
-            <p className="user-name">{isManager ? 'Alice Smith' : 'John Doe'}</p>
-            <p className="user-role">{isManager ? 'Engineering Manager' : 'Software Engineer'}</p>
+            <p className="user-name">{(profileData?.name && profileData.name.trim() !== '') ? profileData.name : (isManager ? 'Alice Smith' : 'John Doe')}</p>
+            <p className="user-role">{(profileData?.role && profileData.role.trim() !== '') ? profileData.role : (isManager ? 'Engineering Manager' : 'Software Engineer')}</p>
           </div>
         </div>
       </div>

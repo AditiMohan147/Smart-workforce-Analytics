@@ -86,6 +86,7 @@ function App() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<ManagerDashboard />} />
             <Route path="employees" element={<EmployeeManagement />} />
+            <Route path="employees/:id" element={<Profile />} />
             <Route path="skills" element={<ManagerSkillInventory />} />
             <Route path="availability" element={<EmployeeAvailability />} />
             <Route path="opportunities" element={<ManagerOpportunities />} />
