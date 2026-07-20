@@ -74,11 +74,14 @@ volumes:
 ];
 
 export const KnowledgeSharing = () => {
+  const [resources, setResources] = useState(MOCK_RESOURCES);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [uploadType, setUploadType] = useState('document');
   const [copiedId, setCopiedId] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [fileError, setFileError] = useState('');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -99,12 +102,53 @@ export const KnowledgeSharing = () => {
 
   const handleUploadSubmit = (e) => {
     e.preventDefault();
-    alert(`Successfully shared ${uploadType}: ${formData.title}`);
+    if (uploadType === 'document' && !selectedFile) {
+      alert("Please select a file to upload.");
+      return;
+    }
+    if (fileError) {
+      alert("Please fix the file error before uploading.");
+      return;
+    }
+    
+    let fileSizeString = '1.0 MB';
+    if (selectedFile) {
+      const mbSize = (selectedFile.size / (1024 * 1024)).toFixed(1);
+      fileSizeString = `${mbSize} MB`;
+    }
+    
+    const newResource = {
+      id: Date.now(),
+      type: uploadType,
+      title: formData.title,
+      author: 'Current User',
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+      tags: formData.tags.split(',').map(t => t.trim()).filter(Boolean),
+      ...(uploadType === 'document' ? { fileType: selectedFile?.name?.split('.').pop().toUpperCase() || 'PDF', size: fileSizeString } : { language: formData.language, code: formData.code })
+    };
+    
+    setResources([newResource, ...resources]);
     setIsUploadModalOpen(false);
     setFormData({ title: '', tags: '', language: 'javascript', code: '' });
+    setSelectedFile(null);
+    setFileError('');
   };
 
-  const filteredResources = MOCK_RESOURCES.filter(res => {
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // 350 MB in bytes: 350 * 1024 * 1024 = 367001600
+      if (file.size > 367001600) {
+        setFileError('File size must be 350MB or less.');
+        setSelectedFile(null);
+      } else {
+        setFileError('');
+        setSelectedFile(file);
+      }
+    }
+  };
+
+  const filteredResources = resources.filter(res => {
     const matchesSearch = res.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           res.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesType = filterType === 'all' || res.type === filterType;
@@ -126,28 +170,28 @@ export const KnowledgeSharing = () => {
       <div className="search-bar-container mb-xl">
         <div className="search-input-wrapper">
           <Search size={20} className="search-icon text-secondary" />
-          <input 
-            type="text" 
-            className="form-control search-input" 
+          <input
+            type="text"
+            className="form-control search-input"
             placeholder="Search by title, tag, or topic..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
         <div className="filter-chips">
-          <button 
+          <button
             className={`chip ${filterType === 'all' ? 'active' : ''}`}
             onClick={() => setFilterType('all')}
           >
             All
           </button>
-          <button 
+          <button
             className={`chip ${filterType === 'document' ? 'active' : ''}`}
             onClick={() => setFilterType('document')}
           >
             <FileText size={14} /> Documents
           </button>
-          <button 
+          <button
             className={`chip ${filterType === 'snippet' ? 'active' : ''}`}
             onClick={() => setFilterType('snippet')}
           >
@@ -162,15 +206,15 @@ export const KnowledgeSharing = () => {
             <CardBody className="resource-card-body">
               <div className="resource-header">
                 <div className="resource-type-icon">
-                  {resource.type === 'document' ? 
-                    <FileText size={24} className="text-primary-color" /> : 
+                  {resource.type === 'document' ?
+                    <FileText size={24} className="text-primary-color" /> :
                     <Code size={24} className="text-accent" />}
                 </div>
                 <div className="resource-meta-top">
                   <span className="text-xs text-tertiary">{resource.date}</span>
                 </div>
               </div>
-              
+
               <div className="resource-content">
                 <h3 className="resource-title">{resource.title}</h3>
                 <p className="resource-author">By {resource.author}</p>
@@ -231,15 +275,15 @@ export const KnowledgeSharing = () => {
                 <X size={24} />
               </button>
             </div>
-            
+
             <div className="upload-type-toggle">
-              <button 
+              <button
                 className={`toggle-btn ${uploadType === 'document' ? 'active' : ''}`}
                 onClick={() => setUploadType('document')}
               >
                 <FileText size={18} /> Document
               </button>
-              <button 
+              <button
                 className={`toggle-btn ${uploadType === 'snippet' ? 'active' : ''}`}
                 onClick={() => setUploadType('snippet')}
               >
@@ -247,46 +291,54 @@ export const KnowledgeSharing = () => {
               </button>
             </div>
 
-            <form onSubmit={handleUploadSubmit} className="modal-body-plain" style={{ padding: '20px' }}>
-              <div className="form-group mb-md">
-                <label>Title</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
-                  value={formData.title} 
-                  onChange={e => setFormData({...formData, title: e.target.value})} 
-                  placeholder="E.g., Authentication Guidelines" 
-                  required 
-                />
-              </div>
-              <div className="form-group mb-md">
-                <label>Tags (comma separated)</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
-                  value={formData.tags} 
-                  onChange={e => setFormData({...formData, tags: e.target.value})} 
-                  placeholder="E.g., react, security, frontend" 
-                />
-              </div>
+            <form onSubmit={handleUploadSubmit} className="modal-body-plain">
+              <div className="form-content" style={{ padding: '20px' }}>
+                <div className="grid grid-cols-2 gap-md mb-sm">
+                  <div className="form-group">
+                    <label>Title</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={formData.title}
+                      onChange={e => setFormData({ ...formData, title: e.target.value })}
+                      placeholder="E.g., Authentication Guidelines"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Tags (comma separated)</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={formData.tags}
+                      onChange={e => setFormData({ ...formData, tags: e.target.value })}
+                      placeholder="E.g., react, security, frontend"
+                    />
+                  </div>
+                </div>
 
               {uploadType === 'document' ? (
                 <div className="form-group mb-md">
                   <label>Upload File</label>
                   <div className="file-upload-area-small">
                     <Upload size={24} className="text-secondary mb-xs" />
-                    <p className="m-0 text-sm">Click to browse or drag file here</p>
-                    <input type="file" className="file-input-hidden" required />
+                    {selectedFile ? (
+                      <p className="m-0 text-sm font-medium text-success">{selectedFile.name}</p>
+                    ) : (
+                      <p className="m-0 text-sm">Click to browse or drag file here (Max 350MB)</p>
+                    )}
+                    <input type="file" className="file-input-hidden" required onChange={handleFileChange} />
                   </div>
+                  {fileError && <p className="text-danger text-xs mt-sm">{fileError}</p>}
                 </div>
               ) : (
                 <>
                   <div className="form-group mb-md">
                     <label>Language</label>
-                    <select 
-                      className="form-control" 
-                      value={formData.language} 
-                      onChange={e => setFormData({...formData, language: e.target.value})}
+                    <select
+                      className="form-control"
+                      value={formData.language}
+                      onChange={e => setFormData({ ...formData, language: e.target.value })}
                     >
                       <option value="javascript">JavaScript</option>
                       <option value="python">Python</option>
@@ -300,17 +352,18 @@ export const KnowledgeSharing = () => {
                   </div>
                   <div className="form-group mb-md">
                     <label>Code Snippet</label>
-                    <textarea 
-                      className="form-control code-textarea" 
-                      rows="6" 
-                      value={formData.code} 
-                      onChange={e => setFormData({...formData, code: e.target.value})} 
-                      placeholder="Paste your code here..." 
-                      required 
+                    <textarea
+                      className="form-control code-textarea"
+                      rows="3"
+                      value={formData.code}
+                      onChange={e => setFormData({ ...formData, code: e.target.value })}
+                      placeholder="Paste your code here..."
+                      required
                     />
                   </div>
                 </>
               )}
+              </div>
 
               <div className="modal-footer mt-lg">
                 <button type="button" className="btn btn-outline" onClick={() => setIsUploadModalOpen(false)}>Cancel</button>

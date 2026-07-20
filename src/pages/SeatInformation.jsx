@@ -130,7 +130,7 @@ export const SeatInformation = () => {
               <Card className="colleague-search-card" style={{ backgroundColor: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid #eee' }}>
                 <CardBody className="p-xl flex-col" style={{ height: '100%', display: 'flex', padding: '32px' }}>
                   <div className="search-input-wrapper mb-xl" style={{ position: 'relative' }}>
-                    <Search size={28} className="search-icon" style={{ left: '16px', top: '16px', position: 'absolute', color: '#888' }} />
+                    <Search size={24} className="search-icon" style={{ left: '16px', top: '50%', transform: 'translateY(-50%)', position: 'absolute', color: '#888', pointerEvents: 'none' }} />
                     <select 
                       className="form-control" 
                       value={searchQuery}

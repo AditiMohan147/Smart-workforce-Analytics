@@ -48,7 +48,7 @@
 /* Variants */
 .btn-primary {
   background-color: var(--color-primary);
-  color: var(--text-inverse);
+  color: #ffffff !important;
   box-shadow: var(--shadow-sm);
 }
 
@@ -88,6 +88,24 @@
 }
 
 /* Utils */
+.btn-link {
+  background-color: transparent;
+  color: var(--color-primary);
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-link:hover:not(:disabled) {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
 .w-full {
   width: 100%;
 }

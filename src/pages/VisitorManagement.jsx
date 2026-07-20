@@ -64,6 +64,13 @@ export const VisitorManagement = () => {
     setNewVisitor({ name: '', company: '', email: '', date: '', time: '', purpose: '' });
   };
 
+  const handleSendQrCode = (visitorId) => {
+    setVisitors(visitors.map(v => 
+      v.id === visitorId ? { ...v, qrSent: true } : v
+    ));
+    alert("QR Code access pass sent to visitor successfully!");
+  };
+
   const getStatusBadge = (status) => {
     switch (status) {
       case 'Pending': 
@@ -139,9 +146,18 @@ export const VisitorManagement = () => {
                       <td>{getStatusBadge(visitor.status)}</td>
                       <td>
                         {visitor.status === 'Approved' ? (
-                          <button className="btn btn-outline btn-sm text-primary border-primary">
-                            <QrCode size={14} /> Send QR Code
-                          </button>
+                          visitor.qrSent ? (
+                            <span className="text-sm text-success flex items-center gap-xs font-medium">
+                              <CheckCircle size={14} /> Sent
+                            </span>
+                          ) : (
+                            <button 
+                              className="btn btn-outline btn-sm text-primary border-primary"
+                              onClick={() => handleSendQrCode(visitor.id)}
+                            >
+                              <QrCode size={14} /> Send QR Code
+                            </button>
+                          )
                         ) : (
                           <span className="text-sm text-tertiary">N/A</span>
                         )}
@@ -165,83 +181,86 @@ export const VisitorManagement = () => {
               </button>
             </div>
             
-            <div className="modal-body-plain" style={{ padding: '20px' }}>
-              <p className="text-secondary mb-lg">Please provide the details of your guest. Security requires at least 24 hours notice for standard approvals.</p>
-              
+            <div className="modal-body-plain">
               <form onSubmit={handleSubmit}>
-                <div className="form-row">
-                  <div className="form-group mb-md">
-                    <label>Full Name *</label>
-                    <input 
-                      type="text" 
-                      className="form-control" 
-                      placeholder="e.g., John Doe"
-                      value={newVisitor.name}
-                      onChange={(e) => setNewVisitor({...newVisitor, name: e.target.value})}
-                      required
-                    />
+                <div className="form-content" style={{ padding: '20px' }}>
+                  <p className="text-secondary mb-lg">Please provide the details of your guest. Security requires at least 24 hours notice for standard approvals.</p>
+                  
+                  <div className="form-row">
+                    <div className="form-group mb-sm">
+                      <label>Full Name *</label>
+                      <input 
+                        type="text" 
+                        className="form-control" 
+                        placeholder="e.g., John Doe"
+                        value={newVisitor.name}
+                        onChange={(e) => setNewVisitor({...newVisitor, name: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div className="form-group mb-sm">
+                      <label>Company</label>
+                      <input 
+                        type="text" 
+                        className="form-control" 
+                        placeholder="e.g., Acme Corp"
+                        value={newVisitor.company}
+                        onChange={(e) => setNewVisitor({...newVisitor, company: e.target.value})}
+                      />
+                    </div>
                   </div>
-                  <div className="form-group mb-md">
-                    <label>Company</label>
-                    <input 
-                      type="text" 
-                      className="form-control" 
-                      placeholder="e.g., Acme Corp"
-                      value={newVisitor.company}
-                      onChange={(e) => setNewVisitor({...newVisitor, company: e.target.value})}
-                    />
+
+                  <div className="form-row">
+                    <div className="form-group mb-sm">
+                      <label>Date of Visit *</label>
+                      <input 
+                        type="date" 
+                        className="form-control" 
+                        value={newVisitor.date}
+                        onChange={(e) => setNewVisitor({...newVisitor, date: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div className="form-group mb-sm">
+                      <label>Arrival Time *</label>
+                      <input 
+                        type="time" 
+                        className="form-control" 
+                        value={newVisitor.time}
+                        onChange={(e) => setNewVisitor({...newVisitor, time: e.target.value})}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-row">
+                    <div className="form-group mb-sm">
+                      <label>Email (Optional)</label>
+                      <input 
+                        type="email" 
+                        className="form-control" 
+                        placeholder="john@example.com"
+                        value={newVisitor.email}
+                        onChange={(e) => setNewVisitor({...newVisitor, email: e.target.value})}
+                      />
+                    </div>
+                    <div className="form-group mb-sm">
+                      <label>Purpose of Visit</label>
+                      <select 
+                        className="form-control"
+                        value={newVisitor.purpose}
+                        onChange={(e) => setNewVisitor({...newVisitor, purpose: e.target.value})}
+                      >
+                        <option value="Meeting">Internal Meeting</option>
+                        <option value="Interview">Interview</option>
+                        <option value="Vendor">Vendor / Contractor</option>
+                        <option value="Personal">Personal Guest</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
 
-                <div className="form-group mb-md">
-                  <label>Visitor Email (Optional - for sending invites)</label>
-                  <input 
-                    type="email" 
-                    className="form-control" 
-                    placeholder="john@example.com"
-                    value={newVisitor.email}
-                    onChange={(e) => setNewVisitor({...newVisitor, email: e.target.value})}
-                  />
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group mb-md">
-                    <label>Date of Visit *</label>
-                    <input 
-                      type="date" 
-                      className="form-control" 
-                      value={newVisitor.date}
-                      onChange={(e) => setNewVisitor({...newVisitor, date: e.target.value})}
-                      required
-                    />
-                  </div>
-                  <div className="form-group mb-md">
-                    <label>Expected Arrival Time *</label>
-                    <input 
-                      type="time" 
-                      className="form-control" 
-                      value={newVisitor.time}
-                      onChange={(e) => setNewVisitor({...newVisitor, time: e.target.value})}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group mb-lg">
-                  <label>Purpose of Visit</label>
-                  <select 
-                    className="form-control"
-                    value={newVisitor.purpose}
-                    onChange={(e) => setNewVisitor({...newVisitor, purpose: e.target.value})}
-                  >
-                    <option value="Meeting">Internal Meeting</option>
-                    <option value="Interview">Interview</option>
-                    <option value="Vendor">Vendor / Contractor</option>
-                    <option value="Personal">Personal Guest</option>
-                  </select>
-                </div>
-
-                <div className="modal-footer">
+                <div className="modal-footer mt-md">
                   <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)}>Cancel</button>
                   <button type="submit" className="btn btn-primary">Submit Request</button>
                 </div>

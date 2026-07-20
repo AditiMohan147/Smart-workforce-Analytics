@@ -146,7 +146,7 @@ export const Sidebar = ({ userRole }) => {
           <button 
             onClick={() => setIsExitModalOpen(true)}
             className="nav-item"
-            style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px', color: '#888' }}
+            style={{ background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer' }}
           >
             <LogOut size={20} />
             <span className="nav-label" style={{ fontWeight: '500' }}>Leave & Exit</span>
@@ -157,7 +157,7 @@ export const Sidebar = ({ userRole }) => {
           <button 
             onClick={() => setIsExitModalOpen(true)}
             className="nav-item"
-            style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px', color: '#888' }}
+            style={{ background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer' }}
           >
             <LogOut size={20} />
             <span className="nav-label" style={{ fontWeight: '500' }}>Exit Management</span>

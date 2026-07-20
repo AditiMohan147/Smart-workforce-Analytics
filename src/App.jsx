@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { Dashboard } from './pages/Dashboard';
@@ -8,6 +8,7 @@ import { EmployeeAvailability } from './pages/EmployeeAvailability';
 import { Opportunities } from './pages/Opportunities';
 import { BackupRecommendations } from './pages/BackupRecommendations';
 import { Login } from './pages/Login';
+import { Signup } from './pages/Signup';
 import { RoleSelection } from './pages/RoleSelection';
 import { AssetManagement } from './pages/AssetManagement';
 import { Certifications } from './pages/Certifications';
@@ -20,6 +21,7 @@ import { TimelinePage } from './pages/TimelinePage';
 import { SeatInformation } from './pages/SeatInformation';
 import { IdeasPortal } from './pages/IdeasPortal';
 import { VisitorManagement } from './pages/VisitorManagement';
+import { X, Bell } from 'lucide-react';
 
 import { ManagerDashboard } from './pages/manager/ManagerDashboard';
 import { EmployeeManagement } from './pages/manager/EmployeeManagement';
@@ -35,6 +37,7 @@ import { ManagerSeats } from './pages/manager/ManagerSeats';
 import { ManagerIdeas } from './pages/manager/ManagerIdeas';
 import { ManagerVisitors } from './pages/manager/ManagerVisitors';
 import { ManagerAnalytics } from './pages/manager/ManagerAnalytics';
+import { ManagerKnowledge } from './pages/manager/ManagerKnowledge';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -43,6 +46,20 @@ function App() {
   const [userRole, setUserRole] = useState(() => {
     return localStorage.getItem('userRole');
   });
+  const [globalAlert, setGlobalAlert] = useState(null);
+
+  useEffect(() => {
+    const originalAlert = window.alert;
+    window.alert = (message) => {
+      setGlobalAlert(message);
+      setTimeout(() => {
+        setGlobalAlert((current) => current === message ? null : current);
+      }, 4000);
+    };
+    return () => {
+      window.alert = originalAlert;
+    };
+  }, []);
 
   const handleLogin = (role) => {
     setIsAuthenticated(true);
@@ -52,10 +69,12 @@ function App() {
   };
 
   return (
+    <>
     <Router>
       <Routes>
         {/* Public Route */}
         <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
         <Route path="/role-selection" element={<RoleSelection onLogin={handleLogin} />} />
 
         {/* Protected Routes */}
@@ -95,6 +114,7 @@ function App() {
             <Route path="certs" element={<ManagerCertifications />} />
             <Route path="training" element={<ManagerTraining />} />
             <Route path="recognition" element={<ManagerRecognition />} />
+            <Route path="knowledge" element={<ManagerKnowledge />} />
             <Route path="mood" element={<ManagerMood />} />
             <Route path="schedule" element={<ManagerShift />} />
             <Route path="seats" element={<ManagerSeats />} />
@@ -110,6 +130,14 @@ function App() {
         </Route>
       </Routes>
     </Router>
+    {globalAlert && (
+      <div className="global-alert-toast animate-slide-up flex items-start gap-md">
+         <div className="icon mt-xs"><Bell size={18} className="text-primary-color" /></div>
+         <div className="message flex-1 whitespace-pre-wrap text-sm font-medium">{globalAlert}</div>
+         <button className="icon-btn text-tertiary" onClick={() => setGlobalAlert(null)}><X size={16} /></button>
+      </div>
+    )}
+    </>
   );
 }
 

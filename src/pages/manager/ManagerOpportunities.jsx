@@ -111,7 +111,7 @@ export const ManagerOpportunities = () => {
                     <span className="font-bold">{post.applicants}</span> applicants
                   </div>
                   <button 
-                    className="btn-link flex items-center gap-xs"
+                    className="btn btn-outline btn-sm flex items-center gap-xs"
                     onClick={() => {
                       setSearchQuery(post.title);
                       setActiveTab('applicants');

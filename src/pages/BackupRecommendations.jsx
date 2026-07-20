@@ -108,9 +108,9 @@ export const BackupRecommendations = () => {
       <Card className="mb-xl">
         <CardBody className="flex flex-col gap-md">
           <label className="text-sm font-semibold text-secondary">Select Unavailable Employee</label>
-          <div className="relative max-w-md">
+          <div className="select-wrapper">
             <select 
-              className="form-control w-full appearance-none pr-xl bg-surface"
+              className="form-control select-clean"
               value={selectedEmpId}
               onChange={(e) => setSelectedEmpId(e.target.value)}
             >
@@ -119,7 +119,7 @@ export const BackupRecommendations = () => {
                 <option key={emp.id} value={emp.id}>{emp.name} ({emp.reason})</option>
               ))}
             </select>
-            <ChevronDown className="absolute right-md top-1/2 -translate-y-1/2 text-tertiary pointer-events-none" size={18} />
+            <ChevronDown className="select-arrow" size={18} />
           </div>
 
           {selectedEmployee && (
@@ -218,8 +218,8 @@ export const BackupRecommendations = () => {
       )}
       
       {!selectedEmployee && (
-        <div className="text-center py-2xl text-tertiary">
-          <Users size={64} className="mx-auto mb-md opacity-20" />
+        <div className="empty-state">
+          <Users size={64} className="empty-icon" />
           <p className="text-lg">Select an unavailable employee to view recommendation candidates.</p>
         </div>
       )}

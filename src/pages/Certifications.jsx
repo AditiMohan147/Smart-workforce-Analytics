@@ -152,31 +152,33 @@ export const Certifications = () => {
                 <X size={24} />
               </button>
             </div>
-            <form onSubmit={handleUploadSubmit} className="modal-body-plain" style={{ padding: '20px' }}>
-              <div className="form-group mb-md">
-                <label>Certification Name</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
-                  value={newCert.name} 
-                  onChange={e => setNewCert({...newCert, name: e.target.value})} 
-                  placeholder="e.g., PMP Certification" 
-                  required 
-                />
-              </div>
-              <div className="form-group mb-md">
-                <label>Issuing Authority</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
-                  value={newCert.issuer} 
-                  onChange={e => setNewCert({...newCert, issuer: e.target.value})} 
-                  placeholder="e.g., Project Management Institute" 
-                  required 
-                />
+            <form onSubmit={handleUploadSubmit} className="modal-body-plain">
+              <div className="grid-2-cols gap-md mb-sm">
+                <div className="form-group">
+                  <label>Certification Name</label>
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={newCert.name} 
+                    onChange={e => setNewCert({...newCert, name: e.target.value})} 
+                    placeholder="e.g., PMP Certification" 
+                    required 
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Issuing Authority</label>
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={newCert.issuer} 
+                    onChange={e => setNewCert({...newCert, issuer: e.target.value})} 
+                    placeholder="e.g., PMI" 
+                    required 
+                  />
+                </div>
               </div>
               
-              <div className="grid-2-cols gap-md mb-md">
+              <div className="grid-2-cols gap-md mb-sm">
                 <div className="form-group">
                   <label>Issue Date</label>
                   <input 

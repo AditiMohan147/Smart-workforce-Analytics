@@ -50,6 +50,8 @@ export const ManagerAssetManagement = () => {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [selectedEmployee, setSelectedEmployee] = useState(mockEmployees[0]);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [assetToReturn, setAssetToReturn] = useState(null);
 
   // Derived state
   const stats = {
@@ -75,11 +77,18 @@ export const ManagerAssetManagement = () => {
     setShowAssignModal(false);
   };
 
-  const handleReturn = (assetId) => {
-    if (window.confirm('Are you sure you want to mark this asset as returned?')) {
+  const handleReturnClick = (assetId) => {
+    setAssetToReturn(assetId);
+    setShowConfirmModal(true);
+  };
+
+  const confirmReturn = () => {
+    if (assetToReturn) {
       setInventory(inventory.map(a => 
-        a.id === assetId ? { ...a, status: 'Available', assignee: null } : a
+        a.id === assetToReturn ? { ...a, status: 'Available', assignee: null } : a
       ));
+      setShowConfirmModal(false);
+      setAssetToReturn(null);
     }
   };
 
@@ -203,7 +212,7 @@ export const ManagerAssetManagement = () => {
                     {asset.status === 'Assigned' && (
                       <button 
                         className="btn-action warning"
-                        onClick={() => handleReturn(asset.id)}
+                        onClick={() => handleReturnClick(asset.id)}
                         title="Return Asset"
                       >
                         <CornerDownLeft size={16} /> Return
@@ -240,7 +249,7 @@ export const ManagerAssetManagement = () => {
               <button className="icon-btn" onClick={() => setShowAssignModal(false)}><X size={24} /></button>
             </div>
             
-            <div className="bg-surface p-md rounded border mb-lg">
+            <div className="asset-summary-box">
               <p className="m-0 text-sm text-secondary mb-xs">Asset to Assign</p>
               <h3 className="m-0 text-md">{selectedAsset.id} - {selectedAsset.model}</h3>
             </div>
@@ -293,6 +302,20 @@ export const ManagerAssetManagement = () => {
                   />
                 ))}
               </Timeline>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Return Modal */}
+      {showConfirmModal && (
+        <div className="modal-overlay">
+          <div className="modal-content confirm-modal animate-slide-up" style={{ maxWidth: '400px', padding: '1.5rem', textAlign: 'center' }}>
+            <h2 className="m-0 text-xl font-bold mb-md">Confirm Return</h2>
+            <p className="text-secondary mb-xl">Are you sure you want to mark this asset as returned?</p>
+            <div className="flex justify-center gap-sm">
+              <button className="btn btn-outline" onClick={() => setShowConfirmModal(false)}>Cancel</button>
+              <button className="btn btn-primary" onClick={confirmReturn}>Yes, Return Asset</button>
             </div>
           </div>
         </div>

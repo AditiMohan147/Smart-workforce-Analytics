@@ -196,22 +196,23 @@
 .card-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .employee-avatar {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
-  color: var(--text-inverse);
+  background: var(--color-primary);
+  color: var(--text-inverse, #ffffff);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
-  font-size: 1.1rem;
-  box-shadow: 0 2px 4px rgba(139, 90, 43, 0.3);
+  font-weight: 600;
+  font-size: 0.95rem;
 }
 
 .icon-btn {
@@ -230,25 +231,24 @@
 }
 
 .card-body {
-  margin-bottom: 1.25rem;
-  flex-grow: 1;
+  margin-bottom: 1rem;
 }
 
 .employee-name {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 600;
   color: #1e293b;
   margin-bottom: 0.25rem;
 }
 
 .employee-role {
-  font-size: 0.9rem;
-  color: #475569;
+  font-size: 0.85rem;
+  color: #64748b;
   margin-bottom: 0.25rem;
 }
 
 .employee-dept {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: #94a3b8;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -256,11 +256,10 @@
 
 .card-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 1rem;
-  border-top: 1px solid #f1f5f9;
+  flex-direction: column;
+  align-items: flex-start;
   margin-bottom: 1rem;
+  gap: 0.5rem;
 }
 
 .status-badge {
@@ -269,8 +268,14 @@
   gap: 0.4rem;
   padding: 0.35rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-badge svg {
+  flex-shrink: 0;
 }
 
 .status-badge.status-available { background: #dcfce7; color: #16a34a; }
@@ -281,23 +286,30 @@
 .status-badge.status-travel { background: #ffedd5; color: #ea580c; }
 
 .next-available {
-  text-align: right;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .card-actions {
   display: flex;
   gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f1f5f9;
+  margin-top: auto;
 }
 
 .action-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1f5f9;
+  background: transparent;
   border: 1px solid #e2e8f0;
-  color: #475569;
-  padding: 0.5rem;
-  border-radius: 8px;
+  color: #64748b;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -310,10 +322,12 @@
 .action-btn.primary {
   flex: 1;
   background: var(--color-primary);
-  color: var(--text-inverse);
+  color: var(--text-inverse, #ffffff);
   border-color: var(--color-primary);
-  font-weight: 500;
-  font-size: 0.9rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  width: auto;
+  padding: 0 1rem;
 }
 
 .action-btn.primary:hover:not(:disabled) {

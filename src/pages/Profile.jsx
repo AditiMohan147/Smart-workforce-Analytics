@@ -12,6 +12,7 @@ export const Profile = () => {
 
   const [currentStatus, setCurrentStatus] = useState(readOnlyEmployee?.status || 'Available');
   const [isEditModalOpen, setIsEditModalOpen] = useState(location.state?.openEditModal || false);
+  const [editTab, setEditTab] = useState('basic');
   const [imgError, setImgError] = useState(false);
 
   const loadProfile = () => {
@@ -402,260 +403,296 @@ export const Profile = () => {
 
       {isEditModalOpen && (
         <div className="modal-overlay">
-          <div className="modal-content profile-edit-modal tabbed-modal">
+          <div className="modal-content profile-edit-modal tabbed-modal" style={{ width: '900px', maxWidth: '95vw', height: '80vh', display: 'flex', flexDirection: 'column' }}>
             <div className="modal-header">
               <h2>Edit Profile</h2>
               <button className="icon-btn" onClick={() => setIsEditModalOpen(false)}><X size={20} /></button>
             </div>
             
-            <div className="modal-body-plain" style={{ padding: '20px', maxHeight: '70vh', overflowY: 'auto' }}>
-              <form onSubmit={handleSaveProfile} className="plain-content-area">
-                  <div className="tab-pane animate-fade-in">
-                    <h3 className="tab-pane-title">Basic Information</h3>
-                    <div className="form-group">
-                      <label>Profile Picture</label>
-                      <div className="flex items-center gap-md">
-                        <label className="btn btn-outline cursor-pointer" style={{ margin: 0 }}>
-                          <span>Choose Photo</span>
-                          <input 
-                            type="file" 
-                            accept="image/*"
-                            style={{ display: 'none' }}
-                            onChange={(e) => {
-                              const file = e.target.files[0];
-                              if (file) {
-                                const reader = new FileReader();
-                                reader.onloadend = () => {
-                                  setFormData({...formData, pfp: reader.result});
-                                };
-                                reader.readAsDataURL(file);
-                              }
-                            }} 
-                          />
-                        </label>
-                        {formData.pfp && (
-                          <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
-                            <img src={formData.pfp} alt="Preview" style={{width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-color)'}} />
-                            <span className="text-xs text-tertiary">Image selected</span>
-                            <button type="button" className="icon-btn text-error" onClick={() => setFormData({...formData, pfp: ''})}>
-                              <Trash2 size={16} />
-                            </button>
+            <div className="modal-body-plain" style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+              <div className="modal-sidebar" style={{ width: '220px', borderRight: '1px solid var(--border-color)', padding: '20px 0', overflowY: 'auto', flexShrink: 0 }}>
+                <div className="side-menu">
+                  <button type="button" className={`side-menu-item ${editTab === 'basic' ? 'active' : ''}`} onClick={() => setEditTab('basic')}>Basic Info</button>
+                  <button type="button" className={`side-menu-item ${editTab === 'skills' ? 'active' : ''}`} onClick={() => setEditTab('skills')}>Skills & Languages</button>
+                  <button type="button" className={`side-menu-item ${editTab === 'projects' ? 'active' : ''}`} onClick={() => setEditTab('projects')}>Projects & Timeline</button>
+                  <button type="button" className={`side-menu-item ${editTab === 'education' ? 'active' : ''}`} onClick={() => setEditTab('education')}>Education & Goals</button>
+                  <button type="button" className={`side-menu-item ${editTab === 'documents' ? 'active' : ''}`} onClick={() => setEditTab('documents')}>Documents</button>
+                </div>
+              </div>
+              
+              <form onSubmit={handleSaveProfile} className="plain-content-area" style={{ flex: 1, padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ flex: 1 }}>
+                  {editTab === 'basic' && (
+                    <div className="tab-pane animate-fade-in">
+                      <div className="grid grid-cols-3 gap-sm" style={{ marginBottom: '8px' }}>
+                        <div className="form-group" style={{ margin: 0 }}><label>Name</label><input type="text" className="form-control" placeholder="Enter your full name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required /></div>
+                        <div className="form-group" style={{ margin: 0 }}><label>Role</label><input type="text" className="form-control" placeholder="e.g. Software Engineer" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})} required /></div>
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label>Profile Picture</label>
+                          <div className="flex items-center gap-sm">
+                            <label className="btn btn-outline btn-sm cursor-pointer" style={{ margin: 0, padding: '4px 8px', fontSize: '12px' }}>
+                              <span>Choose Photo</span>
+                              <input 
+                                type="file" 
+                                accept="image/*"
+                                style={{ display: 'none' }}
+                                onChange={(e) => {
+                                  const file = e.target.files[0];
+                                  if (file) {
+                                    const reader = new FileReader();
+                                    reader.onloadend = () => {
+                                      setFormData({...formData, pfp: reader.result});
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                }} 
+                              />
+                            </label>
+                            {formData.pfp && (
+                              <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
+                                <img src={formData.pfp} alt="Preview" style={{width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-color)'}} />
+                                <button type="button" className="icon-btn text-error" style={{ padding: 2 }} onClick={() => setFormData({...formData, pfp: ''})}>
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        )}
+                        </div>
+                      </div>
+
+                      <div className="form-group" style={{ marginBottom: '8px' }}><label>Bio</label><textarea className="form-control" rows="1" placeholder="Tell us about yourself..." value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})} required></textarea></div>
+                      
+                      <div className="grid grid-cols-3 gap-sm" style={{ marginBottom: '8px' }}>
+                        <div className="form-group" style={{ margin: 0 }}><label>Email</label><input type="email" className="form-control" placeholder="your.email@example.com" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required /></div>
+                        <div className="form-group" style={{ margin: 0 }}><label>Phone</label><input type="tel" className="form-control" placeholder="+1 (555) 000-0000" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} required /></div>
+                        <div className="form-group" style={{ margin: 0 }}><label>Location</label><input type="text" className="form-control" placeholder="City, State" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} required /></div>
+                      </div>
+                      
+                      <div className="text-sm font-semibold text-secondary" style={{ marginTop: '8px', marginBottom: '8px' }}>Emergency Contact</div>
+                      <div className="grid grid-cols-2 gap-sm" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0 }}><label>Contact Name & Details</label><input type="text" className="form-control" placeholder="Emergency contact name" value={formData.emergencyContact.name} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, name: e.target.value}})} required /></div>
+                        <div className="form-group" style={{ margin: 0 }}><label>Contact Phone</label><input type="text" className="form-control" placeholder="Emergency contact phone number" value={formData.emergencyContact.phone} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, phone: e.target.value}})} required /></div>
                       </div>
                     </div>
-                    <div className="form-group"><label>Name</label><input type="text" className="form-control" placeholder="Enter your full name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required /></div>
-                    <div className="form-group"><label>Role</label><input type="text" className="form-control" placeholder="e.g. Software Engineer" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})} required /></div>
-                    <div className="form-group"><label>Bio</label><textarea className="form-control" rows="3" placeholder="Tell us about yourself..." value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})} required></textarea></div>
-                    <div className="form-group"><label>Email</label><input type="email" className="form-control" placeholder="your.email@example.com" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required /></div>
-                    <div className="form-group"><label>Phone</label><input type="tel" className="form-control" placeholder="+1 (555) 000-0000" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} required /></div>
-                    <div className="form-group"><label>Location</label><input type="text" className="form-control" placeholder="City, State" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} required /></div>
-                    
-                    <h3 className="tab-pane-title mt-md">Emergency Contact</h3>
-                    <div className="form-group"><label>Contact Name & Details</label><input type="text" className="form-control" placeholder="Emergency contact name" value={formData.emergencyContact.name} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, name: e.target.value}})} required /></div>
-                    <div className="form-group"><label>Contact Phone</label><input type="text" className="form-control" placeholder="Emergency contact phone number" value={formData.emergencyContact.phone} onChange={(e) => setFormData({...formData, emergencyContact: {...formData.emergencyContact, phone: e.target.value}})} required /></div>
-                  </div>
-                  
-                  <hr style={{ margin: '30px 0', borderColor: 'var(--border-color)', opacity: 0.5 }} />
+                  )}
 
-                  <div className="form-section">
-                    <h3 className="tab-pane-title">Technical & Soft Skills (Radar Chart)</h3>
-                    <div className="array-edit-list">
-                      {formData.skillData.map((skill, index) => (
-                        <div key={index} className="array-edit-item">
-                          <input type="text" className="form-control" placeholder="Skill name" value={skill.subject} onChange={(e) => {
-                            const newSkills = [...formData.skillData];
-                            newSkills[index].subject = e.target.value;
-                            setFormData({...formData, skillData: newSkills});
-                          }} />
-                          <input type="number" className="form-control w-24" value={skill.A} onChange={(e) => {
-                            const newSkills = [...formData.skillData];
-                            newSkills[index].A = Number(e.target.value);
-                            setFormData({...formData, skillData: newSkills});
-                          }} />
-                          <button type="button" className="icon-btn text-error" onClick={() => {
-                            const newSkills = formData.skillData.filter((_, i) => i !== index);
-                            setFormData({...formData, skillData: newSkills});
-                          }}>
-                            <Trash2 size={16} />
-                          </button>
+                  {editTab === 'skills' && (
+                    <div className="tab-pane animate-fade-in">
+                      <div className="form-section">
+                        <h3 className="tab-pane-title">Technical & Soft Skills (Radar Chart)</h3>
+                        <div className="array-edit-list">
+                          {formData.skillData.map((skill, index) => (
+                            <div key={index} className="array-edit-item">
+                              <input type="text" className="form-control" placeholder="Skill name" value={skill.subject} onChange={(e) => {
+                                const newSkills = [...formData.skillData];
+                                newSkills[index].subject = e.target.value;
+                                setFormData({...formData, skillData: newSkills});
+                              }} />
+                              <input type="number" className="form-control w-24" value={skill.A} onChange={(e) => {
+                                const newSkills = [...formData.skillData];
+                                newSkills[index].A = Number(e.target.value);
+                                setFormData({...formData, skillData: newSkills});
+                              }} />
+                              <button type="button" className="icon-btn text-error" onClick={() => {
+                                const newSkills = formData.skillData.filter((_, i) => i !== index);
+                                setFormData({...formData, skillData: newSkills});
+                              }}>
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                    <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
-                      setFormData({...formData, skillData: [...formData.skillData, { subject: '', A: 50, fullMark: 100 }]});
-                    }}>
-                      <Plus size={14} /> Add Skill
-                    </button>
+                        <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
+                          setFormData({...formData, skillData: [...formData.skillData, { subject: '', A: 50, fullMark: 100 }]});
+                        }}>
+                          <Plus size={14} /> Add Skill
+                        </button>
 
-                    <h3 className="tab-pane-title mt-md">Skill Tags</h3>
-                    <div className="form-group">
-                      <label>Comma separated tags</label>
-                      <input type="text" className="form-control" value={formData.skillTags.join(', ')} onChange={(e) => setFormData({...formData, skillTags: e.target.value.split(',').map(s => s.trim())})} />
-                    </div>
-
-                    <h3 className="tab-pane-title mt-md">Languages</h3>
-                    <div className="array-edit-list">
-                      {formData.languages.map((lang, index) => (
-                        <div key={lang.id} className="array-edit-item">
-                          <input type="text" className="form-control" placeholder="Language" value={lang.name} onChange={(e) => {
-                            const newLangs = [...formData.languages];
-                            newLangs[index].name = e.target.value;
-                            setFormData({...formData, languages: newLangs});
-                          }} />
-                          <input type="text" className="form-control" placeholder="Level (e.g. Beginner)" value={lang.level} onChange={(e) => {
-                            const newLangs = [...formData.languages];
-                            newLangs[index].level = e.target.value;
-                            setFormData({...formData, languages: newLangs});
-                          }} />
-                          <button type="button" className="icon-btn text-error" onClick={() => {
-                            const newLangs = formData.languages.filter((_, i) => i !== index);
-                            setFormData({...formData, languages: newLangs});
-                          }}>
-                            <Trash2 size={16} />
-                          </button>
+                        <h3 className="tab-pane-title mt-md">Skill Tags</h3>
+                        <div className="form-group">
+                          <label>Comma separated tags</label>
+                          <input type="text" className="form-control" value={formData.skillTags.join(', ')} onChange={(e) => setFormData({...formData, skillTags: e.target.value.split(',').map(s => s.trim())})} />
                         </div>
-                      ))}
-                    </div>
-                    <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
-                      setFormData({...formData, languages: [...formData.languages, { id: Date.now(), name: '', proficiency: 50, level: '' }]});
-                    }}>
-                      <Plus size={14} /> Add Language
-                    </button>
-                  </div>
-                  
-                  <hr style={{ margin: '30px 0', borderColor: 'var(--border-color)', opacity: 0.5 }} />
 
-                  <div className="form-section">
-                    <h3 className="tab-pane-title">Current Project</h3>
-                    <div className="form-group"><label>Project Name</label><input type="text" className="form-control" value={formData.currentProject.name} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, name: e.target.value}})} /></div>
-                    <div className="form-group"><label>Description</label><textarea className="form-control" rows="2" value={formData.currentProject.description} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, description: e.target.value}})}></textarea></div>
-                    <div className="form-group"><label>Role</label><input type="text" className="form-control" value={formData.currentProject.role} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, role: e.target.value}})} /></div>
-
-                    <h3 className="tab-pane-title mt-md">Previous Projects</h3>
-                    <div className="array-edit-list">
-                      {formData.previousProjects.map((proj, index) => (
-                        <div key={proj.id} className="array-edit-item" style={{flexDirection: 'column', padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px'}}>
-                          <div className="flex gap-sm">
-                            <input type="text" className="form-control flex-1" placeholder="Project Name" value={proj.name} onChange={(e) => {
-                              const newProjs = [...formData.previousProjects];
-                              newProjs[index].name = e.target.value;
-                              setFormData({...formData, previousProjects: newProjs});
-                            }} />
-                            <input type="text" className="form-control" style={{width: '120px'}} placeholder="Period" value={proj.period} onChange={(e) => {
-                              const newProjs = [...formData.previousProjects];
-                              newProjs[index].period = e.target.value;
-                              setFormData({...formData, previousProjects: newProjs});
-                            }} />
-                            <button type="button" className="icon-btn text-error" onClick={() => {
-                              const newProjs = formData.previousProjects.filter((_, i) => i !== index);
-                              setFormData({...formData, previousProjects: newProjs});
-                            }}>
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                          <textarea className="form-control mt-xs" rows="1" placeholder="Description" value={proj.description} onChange={(e) => {
-                            const newProjs = [...formData.previousProjects];
-                            newProjs[index].description = e.target.value;
-                            setFormData({...formData, previousProjects: newProjs});
-                          }}></textarea>
-                          <input type="text" className="form-control mt-xs" placeholder="Comma separated tags" value={proj.tags.join(', ')} onChange={(e) => {
-                            const newProjs = [...formData.previousProjects];
-                            newProjs[index].tags = e.target.value.split(',').map(s => s.trim());
-                            setFormData({...formData, previousProjects: newProjs});
-                          }} />
+                        <h3 className="tab-pane-title mt-md">Languages</h3>
+                        <div className="array-edit-list">
+                          {formData.languages.map((lang, index) => (
+                            <div key={lang.id} className="array-edit-item">
+                              <input type="text" className="form-control" placeholder="Language" value={lang.name} onChange={(e) => {
+                                const newLangs = [...formData.languages];
+                                newLangs[index].name = e.target.value;
+                                setFormData({...formData, languages: newLangs});
+                              }} />
+                              <input type="text" className="form-control" placeholder="Level (e.g. Beginner)" value={lang.level} onChange={(e) => {
+                                const newLangs = [...formData.languages];
+                                newLangs[index].level = e.target.value;
+                                setFormData({...formData, languages: newLangs});
+                              }} />
+                              <button type="button" className="icon-btn text-error" onClick={() => {
+                                const newLangs = formData.languages.filter((_, i) => i !== index);
+                                setFormData({...formData, languages: newLangs});
+                              }}>
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                        <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
+                          setFormData({...formData, languages: [...formData.languages, { id: Date.now(), name: '', proficiency: 50, level: '' }]});
+                        }}>
+                          <Plus size={14} /> Add Language
+                        </button>
+                      </div>
                     </div>
-                    <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
-                      setFormData({...formData, previousProjects: [...formData.previousProjects, { id: Date.now(), name: '', period: '', description: '', tags: [], theme: 'primary' }]});
-                    }}>
-                      <Plus size={14} /> Add Project
-                    </button>
+                  )}
 
-                    <h3 className="tab-pane-title mt-md">Timeline</h3>
-                    <div className="array-edit-list">
-                      {formData.timeline.map((item, index) => (
-                        <div key={item.id} className="array-edit-item" style={{flexDirection: 'column', padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px'}}>
-                          <div className="flex gap-sm">
-                            <input type="text" className="form-control flex-1" placeholder="Title" value={item.title} onChange={(e) => {
-                              const newTimeline = [...formData.timeline];
-                              newTimeline[index].title = e.target.value;
-                              setFormData({...formData, timeline: newTimeline});
-                            }} />
-                            <input type="text" className="form-control" style={{width: '120px'}} placeholder="Date" value={item.date} onChange={(e) => {
-                              const newTimeline = [...formData.timeline];
-                              newTimeline[index].date = e.target.value;
-                              setFormData({...formData, timeline: newTimeline});
-                            }} />
-                            <button type="button" className="icon-btn text-error" onClick={() => {
-                              const newTimeline = formData.timeline.filter((_, i) => i !== index);
-                              setFormData({...formData, timeline: newTimeline});
-                            }}>
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                          <textarea className="form-control mt-xs" rows="1" placeholder="Description" value={item.desc} onChange={(e) => {
-                            const newTimeline = [...formData.timeline];
-                            newTimeline[index].desc = e.target.value;
-                            setFormData({...formData, timeline: newTimeline});
-                          }}></textarea>
+                  {editTab === 'projects' && (
+                    <div className="tab-pane animate-fade-in">
+                      <div className="form-section">
+                        <h3 className="tab-pane-title">Current Project</h3>
+                        <div className="grid grid-cols-2 gap-md mb-md">
+                          <div className="form-group"><label>Project Name</label><input type="text" className="form-control" value={formData.currentProject.name} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, name: e.target.value}})} /></div>
+                          <div className="form-group"><label>Role</label><input type="text" className="form-control" value={formData.currentProject.role} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, role: e.target.value}})} /></div>
                         </div>
-                      ))}
-                    </div>
-                    <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
-                      setFormData({...formData, timeline: [...formData.timeline, { id: Date.now(), title: '', date: '', desc: '', icon: 'Star' }]});
-                    }}>
-                      <Plus size={14} /> Add Event
-                    </button>
+                        <div className="form-group"><label>Description</label><textarea className="form-control" rows="2" value={formData.currentProject.description} onChange={(e) => setFormData({...formData, currentProject: {...formData.currentProject, description: e.target.value}})}></textarea></div>
 
-                    <h3 className="tab-pane-title mt-md">Education</h3>
-                    <div className="form-group"><label>Degree</label><input type="text" className="form-control" value={formData.education.degree} onChange={(e) => setFormData({...formData, education: {...formData.education, degree: e.target.value}})} /></div>
-                    <div className="form-group"><label>School</label><input type="text" className="form-control" value={formData.education.school} onChange={(e) => setFormData({...formData, education: {...formData.education, school: e.target.value}})} /></div>
-                    
-                    <h3 className="tab-pane-title mt-md">Career Goal</h3>
-                    <div className="form-group"><label>Target Position</label><input type="text" className="form-control" value={formData.goal.title} onChange={(e) => setFormData({...formData, goal: {...formData.goal, title: e.target.value}})} /></div>
-                    <div className="form-group"><label>Missing Skill</label><input type="text" className="form-control" value={formData.goal.missing} onChange={(e) => setFormData({...formData, goal: {...formData.goal, missing: e.target.value}})} /></div>
-                  </div>
-                  
-                  <hr style={{ margin: '30px 0', borderColor: 'var(--border-color)', opacity: 0.5 }} />
-
-                  <div className="form-section">
-                    <h3 className="tab-pane-title">Uploaded Documents</h3>
-                    <div className="document-edit-list">
-                      {formData.documents.map((doc, idx) => (
-                        <div key={doc.id} className="document-edit-item">
-                          <FileText size={20} className="text-secondary" />
-                          <div className="doc-info-edit">
-                            <span className="doc-name">{doc.name}</span>
-                            <span className="doc-size">{doc.size}</span>
-                          </div>
-                          <button type="button" className="icon-btn text-error" onClick={() => {
-                            const newDocs = formData.documents.filter((_, i) => i !== idx);
-                            setFormData({...formData, documents: newDocs});
-                          }}>
-                            <Trash2 size={16} />
-                          </button>
+                        <h3 className="tab-pane-title mt-md">Previous Projects</h3>
+                        <div className="array-edit-list">
+                          {formData.previousProjects.map((proj, index) => (
+                            <div key={proj.id} className="array-edit-item" style={{flexDirection: 'column', padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px'}}>
+                              <div className="flex gap-sm w-full">
+                                <input type="text" className="form-control flex-1" placeholder="Project Name" value={proj.name} onChange={(e) => {
+                                  const newProjs = [...formData.previousProjects];
+                                  newProjs[index].name = e.target.value;
+                                  setFormData({...formData, previousProjects: newProjs});
+                                }} />
+                                <input type="text" className="form-control" style={{width: '120px'}} placeholder="Period" value={proj.period} onChange={(e) => {
+                                  const newProjs = [...formData.previousProjects];
+                                  newProjs[index].period = e.target.value;
+                                  setFormData({...formData, previousProjects: newProjs});
+                                }} />
+                                <button type="button" className="icon-btn text-error" onClick={() => {
+                                  const newProjs = formData.previousProjects.filter((_, i) => i !== index);
+                                  setFormData({...formData, previousProjects: newProjs});
+                                }}>
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                              <textarea className="form-control mt-xs w-full" rows="1" placeholder="Description" value={proj.description} onChange={(e) => {
+                                const newProjs = [...formData.previousProjects];
+                                newProjs[index].description = e.target.value;
+                                setFormData({...formData, previousProjects: newProjs});
+                              }}></textarea>
+                              <input type="text" className="form-control mt-xs w-full" placeholder="Comma separated tags" value={proj.tags.join(', ')} onChange={(e) => {
+                                const newProjs = [...formData.previousProjects];
+                                newProjs[index].tags = e.target.value.split(',').map(s => s.trim());
+                                setFormData({...formData, previousProjects: newProjs});
+                              }} />
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                        <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
+                          setFormData({...formData, previousProjects: [...formData.previousProjects, { id: Date.now(), name: '', period: '', description: '', tags: [], theme: 'primary' }]});
+                        }}>
+                          <Plus size={14} /> Add Project
+                        </button>
+
+                        <h3 className="tab-pane-title mt-md">Timeline</h3>
+                        <div className="array-edit-list">
+                          {formData.timeline.map((item, index) => (
+                            <div key={item.id} className="array-edit-item" style={{flexDirection: 'column', padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px'}}>
+                              <div className="flex gap-sm w-full">
+                                <input type="text" className="form-control flex-1" placeholder="Title" value={item.title} onChange={(e) => {
+                                  const newTimeline = [...formData.timeline];
+                                  newTimeline[index].title = e.target.value;
+                                  setFormData({...formData, timeline: newTimeline});
+                                }} />
+                                <input type="text" className="form-control" style={{width: '120px'}} placeholder="Date" value={item.date} onChange={(e) => {
+                                  const newTimeline = [...formData.timeline];
+                                  newTimeline[index].date = e.target.value;
+                                  setFormData({...formData, timeline: newTimeline});
+                                }} />
+                                <button type="button" className="icon-btn text-error" onClick={() => {
+                                  const newTimeline = formData.timeline.filter((_, i) => i !== index);
+                                  setFormData({...formData, timeline: newTimeline});
+                                }}>
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                              <textarea className="form-control mt-xs w-full" rows="1" placeholder="Description" value={item.desc} onChange={(e) => {
+                                const newTimeline = [...formData.timeline];
+                                newTimeline[index].desc = e.target.value;
+                                setFormData({...formData, timeline: newTimeline});
+                              }}></textarea>
+                            </div>
+                          ))}
+                        </div>
+                        <button type="button" className="btn btn-outline btn-sm mt-sm flex items-center gap-xs" onClick={() => {
+                          setFormData({...formData, timeline: [...formData.timeline, { id: Date.now(), title: '', date: '', desc: '', icon: 'Star' }]});
+                        }}>
+                          <Plus size={14} /> Add Event
+                        </button>
+                      </div>
                     </div>
+                  )}
 
-                    <label className="upload-dropzone mt-md" style={{ display: 'flex', cursor: 'pointer' }}>
-                      <Upload size={32} className="text-tertiary mb-sm" />
-                      <p className="m-0 font-medium text-secondary">Click to choose documents</p>
-                      <p className="m-0 text-xs text-tertiary">Select PDF, Word, or other files (e.g., Resume, Certifications, etc.)</p>
-                      <input 
-                        type="file" 
-                        multiple 
-                        style={{ display: 'none' }}
-                        onChange={handleUploadDocument}
-                      />
-                    </label>
-                  </div>
+                  {editTab === 'education' && (
+                    <div className="tab-pane animate-fade-in">
+                      <h3 className="tab-pane-title">Education</h3>
+                      <div className="grid grid-cols-2 gap-md mb-md">
+                        <div className="form-group"><label>Degree</label><input type="text" className="form-control" value={formData.education.degree} onChange={(e) => setFormData({...formData, education: {...formData.education, degree: e.target.value}})} /></div>
+                        <div className="form-group"><label>School</label><input type="text" className="form-control" value={formData.education.school} onChange={(e) => setFormData({...formData, education: {...formData.education, school: e.target.value}})} /></div>
+                      </div>
+                      
+                      <h3 className="tab-pane-title mt-md">Career Goal</h3>
+                      <div className="grid grid-cols-2 gap-md mb-md">
+                        <div className="form-group"><label>Target Position</label><input type="text" className="form-control" value={formData.goal.title} onChange={(e) => setFormData({...formData, goal: {...formData.goal, title: e.target.value}})} /></div>
+                        <div className="form-group"><label>Missing Skill</label><input type="text" className="form-control" value={formData.goal.missing} onChange={(e) => setFormData({...formData, goal: {...formData.goal, missing: e.target.value}})} /></div>
+                      </div>
+                    </div>
+                  )}
 
-                <div className="modal-footer mt-lg">
+                  {editTab === 'documents' && (
+                    <div className="tab-pane animate-fade-in">
+                      <div className="form-section">
+                        <h3 className="tab-pane-title">Uploaded Documents</h3>
+                        <div className="document-edit-list">
+                          {formData.documents.map((doc, idx) => (
+                            <div key={doc.id} className="document-edit-item">
+                              <FileText size={20} className="text-secondary" />
+                              <div className="doc-info-edit">
+                                <span className="doc-name">{doc.name}</span>
+                                <span className="doc-size">{doc.size}</span>
+                              </div>
+                              <button type="button" className="icon-btn text-error" onClick={() => {
+                                const newDocs = formData.documents.filter((_, i) => i !== idx);
+                                setFormData({...formData, documents: newDocs});
+                              }}>
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+
+                        <label className="upload-dropzone mt-md" style={{ display: 'flex', cursor: 'pointer' }}>
+                          <Upload size={32} className="text-tertiary mb-sm" />
+                          <p className="m-0 font-medium text-secondary">Click to choose documents</p>
+                          <p className="m-0 text-xs text-tertiary">Select PDF, Word, or other files (e.g., Resume, Certifications, etc.)</p>
+                          <input 
+                            type="file" 
+                            multiple 
+                            style={{ display: 'none' }}
+                            onChange={handleUploadDocument}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="modal-footer" style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid var(--border-color)' }}>
                   <button type="button" className="btn btn-outline" onClick={() => setIsEditModalOpen(false)}>Cancel</button>
-                  <button type="submit" className="btn btn-primary">Update</button>
+                  <button type="submit" className="btn btn-primary">Update Profile</button>
                 </div>
               </form>
             </div>

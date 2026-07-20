@@ -45,6 +45,7 @@ export const EmployeeAvailability = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All');
   const [activeChatEmployee, setActiveChatEmployee] = useState(null);
+  const [assignedTasks, setAssignedTasks] = useState(new Set());
 
   const departments = ['All', ...Array.from(new Set(mockEmployees.map(e => e.department)))];
   const statuses = ['All', ...Object.keys(statusConfig)];
@@ -175,8 +176,17 @@ export const EmployeeAvailability = () => {
                 <div className="card-actions">
                   <button className="action-btn" title="Message" onClick={() => setActiveChatEmployee(employee)}><MessageSquare size={16} /></button>
                   <button className="action-btn" title="Email" onClick={() => window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${employee.name.toLowerCase().replace(' ', '.')}@example.com`, '_blank')}><Mail size={16} /></button>
-                  <button className={`action-btn primary ${employee.status !== 'Available' ? 'disabled' : ''}`} disabled={employee.status !== 'Available'}>
-                    Assign Task
+                  <button 
+                    className={`action-btn primary ${employee.status !== 'Available' || assignedTasks.has(employee.id) ? 'disabled' : ''}`} 
+                    disabled={employee.status !== 'Available' || assignedTasks.has(employee.id)}
+                    onClick={() => {
+                      const newAssigned = new Set(assignedTasks);
+                      newAssigned.add(employee.id);
+                      setAssignedTasks(newAssigned);
+                    }}
+                    style={assignedTasks.has(employee.id) ? { backgroundColor: 'var(--status-success, #10b981)', borderColor: 'var(--status-success, #10b981)', color: 'white' } : {}}
+                  >
+                    {assignedTasks.has(employee.id) ? 'Task Assigned' : 'Assign Task'}
                   </button>
                 </div>
               </div>

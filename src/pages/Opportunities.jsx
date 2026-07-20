@@ -324,17 +324,19 @@ export const Opportunities = () => {
                   <input type="text" className="form-control" placeholder="e.g. 3 Months" required value={newOpp.duration} onChange={e => setNewOpp({...newOpp, duration: e.target.value})} />
                 </div>
               </div>
-              <div className="form-group">
-                <label>Experience Required</label>
-                <input type="text" className="form-control" placeholder="e.g. 2+ Years" required value={newOpp.experience} onChange={e => setNewOpp({...newOpp, experience: e.target.value})} />
-              </div>
-              <div className="form-group">
-                <label>Required Skills (Comma separated)</label>
-                <input type="text" className="form-control" placeholder="e.g. React, Node.js, Project Management" required value={newOpp.skills} onChange={e => setNewOpp({...newOpp, skills: e.target.value})} />
+              <div className="grid grid-cols-2 gap-md">
+                <div className="form-group">
+                  <label>Experience Required</label>
+                  <input type="text" className="form-control" placeholder="e.g. 2+ Years" required value={newOpp.experience} onChange={e => setNewOpp({...newOpp, experience: e.target.value})} />
+                </div>
+                <div className="form-group">
+                  <label>Required Skills (Comma separated)</label>
+                  <input type="text" className="form-control" placeholder="e.g. React, Node.js" required value={newOpp.skills} onChange={e => setNewOpp({...newOpp, skills: e.target.value})} />
+                </div>
               </div>
               <div className="form-group">
                 <label>Description</label>
-                <textarea className="form-control" rows="4" required value={newOpp.description} onChange={e => setNewOpp({...newOpp, description: e.target.value})}></textarea>
+                <textarea className="form-control" rows="2" required value={newOpp.description} onChange={e => setNewOpp({...newOpp, description: e.target.value})}></textarea>
               </div>
               <div className="modal-footer mt-lg">
                 <button type="button" className="btn btn-outline" onClick={() => setIsPublishModalOpen(false)}>Cancel</button>

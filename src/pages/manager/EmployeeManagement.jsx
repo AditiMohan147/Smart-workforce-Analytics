@@ -153,7 +153,7 @@ export const EmployeeManagement = () => {
                 <p className="emp-dept">{emp.department}</p>
               </div>
               <div className="card-actions">
-                <button className="btn-link text-sm flex items-center gap-xs text-primary-color">
+                <button className="btn btn-outline w-full justify-center text-sm flex items-center gap-xs">
                   View Details <ChevronRight size={16} />
                 </button>
               </div>

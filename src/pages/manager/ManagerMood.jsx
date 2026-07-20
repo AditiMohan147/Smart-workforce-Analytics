@@ -36,10 +36,15 @@ const weeklyTrend = [
 export const ManagerMood = () => {
   const [meetingScheduled, setMeetingScheduled] = useState(new Set());
 
+  const [modalState, setModalState] = useState({ isOpen: false, empName: '', empId: null });
+
   const handleSchedule = (id, name) => {
-    // In a real app, this would open a calendar integration (Google Calendar/Outlook)
-    alert(`Initiating 1-on-1 scheduling flow for ${name}. An invite will be drafted.`);
-    setMeetingScheduled(new Set([...meetingScheduled, id]));
+    setModalState({ isOpen: true, empName: name, empId: id });
+  };
+
+  const confirmSchedule = () => {
+    setMeetingScheduled(new Set([...meetingScheduled, modalState.empId]));
+    setModalState({ isOpen: false, empName: '', empId: null });
   };
 
   const getRiskColor = (level) => {
@@ -203,6 +208,24 @@ export const ManagerMood = () => {
           </Card>
         </div>
       </div>
+
+      {/* Schedule Modal */}
+      {modalState.isOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content animate-slide-up" style={{ maxWidth: '400px', padding: '24px' }}>
+            <h2 className="m-0 mb-sm text-xl font-bold text-primary-color flex items-center gap-sm">
+              <Calendar size={24} /> Schedule 1-on-1
+            </h2>
+            <p className="text-secondary mb-lg">
+              Initiating 1-on-1 scheduling flow for <strong className="text-primary-color">{modalState.empName}</strong>. An invite will be drafted.
+            </p>
+            <div className="flex justify-end gap-sm">
+              <button className="btn btn-outline" onClick={() => setModalState({ isOpen: false, empName: '', empId: null })}>Cancel</button>
+              <button className="btn btn-primary" onClick={confirmSchedule}>Confirm</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

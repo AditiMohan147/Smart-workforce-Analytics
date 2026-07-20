@@ -140,49 +140,53 @@ export const ShiftSchedule = () => {
               </button>
             </div>
             
-            <div className="modal-body-plain" style={{ padding: '20px' }}>
-              <div className="shift-summary-box mb-lg">
-                <h4 className="m-0 mb-xs">{selectedShift.date}</h4>
-                <p className="m-0 text-secondary">{selectedShift.time} • {selectedShift.role}</p>
-              </div>
-
+            <div className="modal-body-plain">
               <form onSubmit={handleSubmitRequest}>
-                <div className="form-group mb-md">
-                  <label>Type of Request</label>
-                  <select 
-                    className="form-control" 
-                    value={requestData.reason}
-                    onChange={(e) => setRequestData({...requestData, reason: e.target.value})}
-                  >
-                    <option value="swap">Shift Swap</option>
-                    <option value="time-off">Time Off Request</option>
-                    <option value="emergency">Emergency / Sick Leave</option>
-                  </select>
-                </div>
-
-                {requestData.reason === 'swap' && (
-                  <div className="form-group mb-md animate-fade-in">
-                    <label>Suggest Colleague to Swap With (Optional)</label>
-                    <input 
-                      type="text" 
-                      className="form-control" 
-                      placeholder="e.g., John Doe"
-                      value={requestData.specificPerson}
-                      onChange={(e) => setRequestData({...requestData, specificPerson: e.target.value})}
-                    />
+                <div className="form-content" style={{ padding: '20px' }}>
+                  <div className="shift-summary-box mb-lg">
+                    <h4 className="m-0 mb-xs">{selectedShift.date}</h4>
+                    <p className="m-0 text-secondary">{selectedShift.time} • {selectedShift.role}</p>
                   </div>
-                )}
 
-                <div className="form-group mb-md">
-                  <label>Comments / Reason</label>
-                  <textarea 
-                    className="form-control" 
-                    rows="3" 
-                    placeholder="Provide additional details for your manager..."
-                    value={requestData.comments}
-                    onChange={(e) => setRequestData({...requestData, comments: e.target.value})}
-                    required
-                  ></textarea>
+                  <div className="grid grid-cols-2 gap-md mb-sm">
+                    <div className="form-group">
+                      <label>Type of Request</label>
+                      <select 
+                        className="form-control" 
+                        value={requestData.reason}
+                        onChange={(e) => setRequestData({...requestData, reason: e.target.value})}
+                      >
+                        <option value="swap">Shift Swap</option>
+                        <option value="time-off">Time Off Request</option>
+                        <option value="emergency">Emergency / Sick Leave</option>
+                      </select>
+                    </div>
+
+                    {requestData.reason === 'swap' && (
+                      <div className="form-group animate-fade-in">
+                        <label>Suggest Colleague to Swap With (Optional)</label>
+                        <input 
+                          type="text" 
+                          className="form-control" 
+                          placeholder="e.g., John Doe"
+                          value={requestData.specificPerson}
+                          onChange={(e) => setRequestData({...requestData, specificPerson: e.target.value})}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="form-group mb-sm">
+                    <label>Comments / Reason</label>
+                    <textarea 
+                      className="form-control" 
+                      rows="2" 
+                      placeholder="Provide additional details for your manager..."
+                      value={requestData.comments}
+                      onChange={(e) => setRequestData({...requestData, comments: e.target.value})}
+                      required
+                    ></textarea>
+                  </div>
                 </div>
 
                 <div className="modal-footer mt-lg">

@@ -141,7 +141,7 @@ export const ManagerTraining = () => {
               <CardBody className="flex flex-col flex-1 p-lg">
                 <div className="flex-between mb-sm">
                   <span className="text-xs font-bold text-tertiary uppercase tracking-wider">{course.category}</span>
-                  <span className="text-xs text-secondary bg-gray px-xs rounded">{course.level}</span>
+                  <span className={`level-badge level-${course.level.toLowerCase()}`}>{course.level}</span>
                 </div>
                 <h3 className="m-0 text-lg text-primary-color mb-md">{course.title}</h3>
                 
@@ -151,7 +151,7 @@ export const ManagerTraining = () => {
                 </div>
                 
                 <button 
-                  className="btn btn-outline w-full mt-md flex items-center justify-center gap-xs"
+                  className="btn btn-primary w-full mt-md flex items-center justify-center gap-sm"
                   onClick={() => handleOpenAssign(course)}
                 >
                   <UserPlus size={16} /> Assign Path

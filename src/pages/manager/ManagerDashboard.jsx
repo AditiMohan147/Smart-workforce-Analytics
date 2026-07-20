@@ -1,9 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardBody } from '../../components/ui/Card';
 import { Users, Clock, Zap, CheckCircle, AlertCircle, FileText, ArrowRight, Brain } from 'lucide-react';
 import './ManagerDashboard.css';
 
 export const ManagerDashboard = () => {
+  const navigate = useNavigate();
+  const [reviewingItem, setReviewingItem] = useState(null);
+  const [approvals, setApprovals] = useState([
+    { id: 1, type: 'Leave Request', details: 'John Doe • Aug 12 - Aug 15', action: 'Approve', content: 'John Doe is requesting 4 days of PTO for a family vacation.' },
+    { id: 2, type: 'Asset Request', details: 'Emily Stanton • MacBook Pro M3', action: 'Approve', content: 'Emily Stanton needs a new MacBook Pro M3 for intensive UI design workloads.' },
+    { id: 3, type: 'Opportunity Application', details: 'Michael Ross • Senior Developer Role', action: 'Review', content: 'Michael Ross has applied for the Senior Developer internal role. His current performance score is 92%. Attached: Resume.pdf' }
+  ]);
+
+  const handleAction = (id, action) => {
+    if (action === 'review') {
+      const item = approvals.find(a => a.id === id);
+      setReviewingItem(item);
+      return;
+    }
+    // Approve or Reject removes it
+    setApprovals(approvals.filter(item => item.id !== id));
+    if (reviewingItem && reviewingItem.id === id) {
+      setReviewingItem(null);
+    }
+  };
   return (
     <div className="manager-dashboard animate-fade-in">
       <div className="page-header mb-xl">
@@ -81,41 +102,30 @@ export const ManagerDashboard = () => {
             <CardHeader title="Pending Approvals" icon={<CheckCircle size={18} />} />
             <CardBody className="p-0">
               <div className="approval-list">
-                <div className="approval-item">
-                  <div className="flex-between w-full">
-                    <div>
-                      <p className="font-bold m-0">Leave Request</p>
-                      <p className="text-sm text-secondary m-0">John Doe • Aug 12 - Aug 15</p>
-                    </div>
-                    <div className="flex gap-sm">
-                      <button className="btn btn-outline btn-sm">Reject</button>
-                      <button className="btn btn-primary btn-sm">Approve</button>
-                    </div>
-                  </div>
-                </div>
-                <div className="approval-item">
-                  <div className="flex-between w-full">
-                    <div>
-                      <p className="font-bold m-0">Asset Request</p>
-                      <p className="text-sm text-secondary m-0">Emily Stanton • MacBook Pro M3</p>
-                    </div>
-                    <div className="flex gap-sm">
-                      <button className="btn btn-outline btn-sm">Reject</button>
-                      <button className="btn btn-primary btn-sm">Approve</button>
+                {approvals.map(item => (
+                  <div key={item.id} className="approval-item">
+                    <div className="flex-between w-full">
+                      <div>
+                        <p className="font-bold m-0">{item.type}</p>
+                        <p className="text-sm text-secondary m-0">{item.details}</p>
+                      </div>
+                      <div className="flex gap-sm">
+                        {item.action === 'Approve' ? (
+                          <>
+                            <button className="btn btn-outline btn-sm" onClick={() => handleAction(item.id, 'review')}>Review</button>
+                            <button className="btn btn-outline btn-sm text-danger" onClick={() => handleAction(item.id, 'reject')} style={{ borderColor: 'var(--status-danger, #ef4444)' }}>Reject</button>
+                            <button className="btn btn-primary btn-sm" onClick={() => handleAction(item.id, 'approve')}>Approve</button>
+                          </>
+                        ) : (
+                          <button className="btn btn-outline btn-sm" onClick={() => handleAction(item.id, 'review')}>Review</button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="approval-item">
-                  <div className="flex-between w-full">
-                    <div>
-                      <p className="font-bold m-0">Opportunity Application</p>
-                      <p className="text-sm text-secondary m-0">Michael Ross • Senior Developer Role</p>
-                    </div>
-                    <div className="flex gap-sm">
-                      <button className="btn btn-outline btn-sm">Review</button>
-                    </div>
-                  </div>
-                </div>
+                ))}
+                {approvals.length === 0 && (
+                  <p className="text-secondary text-sm p-md m-0 text-center">No pending approvals.</p>
+                )}
               </div>
             </CardBody>
           </Card>
@@ -145,7 +155,10 @@ export const ManagerDashboard = () => {
                   <span className="font-bold">2</span>
                 </div>
               </div>
-              <button className="btn-link mt-md w-full text-center flex items-center justify-center gap-xs">
+              <button 
+                className="btn btn-outline mt-md w-full justify-center flex items-center gap-xs"
+                onClick={() => navigate('/manager/availability')}
+              >
                 View Full Availability <ArrowRight size={14} />
               </button>
             </CardBody>
@@ -173,6 +186,25 @@ export const ManagerDashboard = () => {
           </Card>
         </div>
       </div>
+
+      {reviewingItem && (
+        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
+          <div className="modal-content" style={{ backgroundColor: 'var(--bg-surface, #fff)', padding: '1.5rem', borderRadius: '12px', width: '90%', maxWidth: '500px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}>
+            <h2 className="text-xl font-bold mb-sm">{reviewingItem.type}</h2>
+            <p className="text-sm text-secondary mb-md">{reviewingItem.details}</p>
+            
+            <div className="bg-light p-md border-radius-md mb-lg" style={{ backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0', minHeight: '100px' }}>
+              <p className="m-0 text-sm">{reviewingItem.content}</p>
+            </div>
+            
+            <div className="flex gap-md justify-end">
+              <button className="btn btn-outline" onClick={() => setReviewingItem(null)}>Close</button>
+              <button className="btn btn-outline text-danger" onClick={() => handleAction(reviewingItem.id, 'reject')} style={{ borderColor: 'var(--status-danger, #ef4444)' }}>Reject</button>
+              <button className="btn btn-primary" onClick={() => handleAction(reviewingItem.id, 'approve')}>Approve</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

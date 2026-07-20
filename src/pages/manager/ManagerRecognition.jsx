@@ -12,11 +12,6 @@ const mockEmployees = [
   { id: 105, name: 'Ethan Foster', role: 'QA Engineer', avatar: 'EF' }
 ];
 
-const awardTypes = [
-  { id: 'star', name: 'Star Performer', points: 100, icon: <Star size={24} />, color: 'var(--status-warning)' },
-  { id: 'team', name: 'Team Player', points: 50, icon: <Heart size={24} />, color: 'var(--status-danger)' },
-  { id: 'innovator', name: 'Innovator', points: 75, icon: <Zap size={24} />, color: 'var(--color-primary)' }
-];
 
 const initialLeaderboard = [
   { rank: 1, name: 'Alice Smith', points: 450, trend: 'up' },
@@ -33,6 +28,12 @@ const initialFeed = [
 ];
 
 export const ManagerRecognition = () => {
+  const awardTypes = [
+    { id: 'star', name: 'Star Performer', points: 100, color: '#F57F17', bgColor: 'rgba(245, 127, 23, 0.15)' },
+    { id: 'team', name: 'Team Player', points: 50, color: '#D84315', bgColor: 'rgba(216, 67, 21, 0.15)' },
+    { id: 'innovator', name: 'Innovator', points: 75, color: '#8B5A2B', bgColor: 'rgba(139, 90, 43, 0.15)' }
+  ];
+
   const [leaderboard] = useState(initialLeaderboard);
   const [feed, setFeed] = useState(initialFeed);
   
@@ -113,8 +114,10 @@ export const ManagerRecognition = () => {
                         className={`award-type-card ${selectedAward.id === award.id ? 'selected' : ''}`}
                         onClick={() => setSelectedAward(award)}
                       >
-                        <div className="award-icon-wrapper" style={{ color: award.color, backgroundColor: `${award.color}15` }}>
-                          {award.icon}
+                        <div className="award-icon-wrapper" style={{ backgroundColor: award.bgColor }}>
+                          {award.id === 'star' && <Star size={24} strokeWidth={2} color={award.color} fill={award.color} />}
+                          {award.id === 'team' && <Heart size={24} strokeWidth={2} color={award.color} fill={award.color} />}
+                          {award.id === 'innovator' && <Zap size={24} strokeWidth={2} color={award.color} fill={award.color} />}
                         </div>
                         <h4 className="m-0 text-sm font-bold mt-sm">{award.name}</h4>
                         <p className="m-0 text-xs text-secondary">+{award.points} pts</p>

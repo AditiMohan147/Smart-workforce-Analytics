@@ -206,49 +206,53 @@ export const IdeasPortal = () => {
               </button>
             </div>
             
-            <div className="modal-body-plain" style={{ padding: '20px' }}>
-              <p className="text-secondary mb-lg">Have a suggestion to improve our product, culture, or processes? We want to hear it!</p>
-              
+            <div className="modal-body-plain">
               <form onSubmit={handleSubmitIdea}>
-                <div className="form-group mb-md">
-                  <label>Idea Title</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    placeholder="e.g., Automated Expense Reporting"
-                    value={newIdea.title}
-                    onChange={(e) => setNewIdea({...newIdea, title: e.target.value})}
-                    required
-                  />
-                </div>
-                
-                <div className="form-group mb-md">
-                  <label>Category</label>
-                  <select 
-                    className="form-control"
-                    value={newIdea.category}
-                    onChange={(e) => setNewIdea({...newIdea, category: e.target.value})}
-                  >
-                    <option value="Product">Product & Features</option>
-                    <option value="Process">Internal Processes</option>
-                    <option value="Culture">Company Culture</option>
-                    <option value="Facilities">Facilities & Office</option>
-                  </select>
+                <div className="form-content" style={{ padding: '20px' }}>
+                  <p className="text-secondary mb-lg">Have a suggestion to improve our product, culture, or processes? We want to hear it!</p>
+                  
+                  <div className="grid grid-cols-2 gap-md mb-md">
+                    <div className="form-group">
+                      <label>Idea Title</label>
+                      <input 
+                        type="text" 
+                        className="form-control" 
+                        placeholder="e.g., Automated Expense Reporting"
+                        value={newIdea.title}
+                        onChange={(e) => setNewIdea({...newIdea, title: e.target.value})}
+                        required
+                      />
+                    </div>
+                    
+                    <div className="form-group">
+                      <label>Category</label>
+                      <select 
+                        className="form-control"
+                        value={newIdea.category}
+                        onChange={(e) => setNewIdea({...newIdea, category: e.target.value})}
+                      >
+                        <option value="Product">Product & Features</option>
+                        <option value="Process">Internal Processes</option>
+                        <option value="Culture">Company Culture</option>
+                        <option value="Facilities">Facilities & Office</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="form-group mb-sm">
+                    <label>Description</label>
+                    <textarea 
+                      className="form-control" 
+                      rows="3" 
+                      placeholder="Describe your idea in detail. What problem does it solve? How would it work?"
+                      value={newIdea.description}
+                      onChange={(e) => setNewIdea({...newIdea, description: e.target.value})}
+                      required
+                    ></textarea>
+                  </div>
                 </div>
 
-                <div className="form-group mb-lg">
-                  <label>Description</label>
-                  <textarea 
-                    className="form-control" 
-                    rows="4" 
-                    placeholder="Describe your idea in detail. What problem does it solve? How would it work?"
-                    value={newIdea.description}
-                    onChange={(e) => setNewIdea({...newIdea, description: e.target.value})}
-                    required
-                  ></textarea>
-                </div>
-
-                <div className="modal-footer">
+                <div className="modal-footer mt-md">
                   <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)}>Cancel</button>
                   <button type="submit" className="btn btn-primary">Submit Idea</button>
                 </div>
