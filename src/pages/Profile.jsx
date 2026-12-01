@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardBody } from '../components/ui/Card';
 import { useLocation } from 'react-router-dom';
 import { Timeline, TimelineItem } from '../components/ui/Timeline';
 import { Mail, Phone, MapPin, Briefcase, GraduationCap, Award, Star, AlertCircle, Globe, FileText, Download, FolderKanban, CheckCircle, Clock, Edit2, X, Plus, Trash2, Upload, User } from 'lucide-react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
+import { api } from '../api';
 import './Profile.css';
 
 export const Profile = () => {
@@ -101,16 +102,45 @@ export const Profile = () => {
   };
 
   const [profileData, setProfileData] = useState(loadProfile());
-
   const [formData, setFormData] = useState(profileData);
+  const [isLoading, setIsLoading] = useState(!readOnlyEmployee);
+
+  useEffect(() => {
+    if (!readOnlyEmployee) {
+      const fetchProfile = async () => {
+        try {
+          const data = await api.profile.get();
+          if (Object.keys(data).length > 0) {
+            setProfileData(data);
+            setFormData(data);
+          } else {
+            // Default empty profile fallback
+            setProfileData(loadProfile());
+            setFormData(loadProfile());
+          }
+        } catch (error) {
+          console.error("Failed to load profile:", error);
+          setProfileData(loadProfile());
+          setFormData(loadProfile());
+        } finally {
+          setIsLoading(false);
+        }
+      };
+      fetchProfile();
+    }
+  }, [readOnlyEmployee]);
   
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    setProfileData(formData);
-    localStorage.setItem('userProfileData', JSON.stringify(formData));
-    localStorage.setItem('isProfileComplete', 'true');
-    window.dispatchEvent(new Event('profileUpdated'));
-    setIsEditModalOpen(false);
+    try {
+      await api.profile.update(formData);
+      setProfileData(formData);
+      localStorage.setItem('isProfileComplete', 'true');
+      window.dispatchEvent(new Event('profileUpdated'));
+      setIsEditModalOpen(false);
+    } catch (error) {
+      alert(error.message || "Failed to save profile");
+    }
   };
   
   const handleUploadDocument = (e) => {
@@ -154,6 +184,10 @@ export const Profile = () => {
   };
 
   const statusStyle = getStatusColor(currentStatus);
+
+  if (isLoading) {
+    return <div className="p-xl text-center">Loading profile...</div>;
+  }
 
   return (
     <div className="profile-page animate-fade-in">

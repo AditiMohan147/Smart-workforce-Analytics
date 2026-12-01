@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { api, setAuthToken } from '../api';
 import './Login.css';
 
 export const Signup = () => {
@@ -9,9 +10,10 @@ export const Signup = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validatePassword = (pwd) => {
-    if (pwd.length < 6 || pwd.length > 8) return 'Password must be between 6 and 8 characters long.';
+    if (pwd.length < 6) return 'Password must be at least 6 characters long.';
     if (!/[A-Z]/.test(pwd)) return 'Password must contain at least one uppercase letter.';
     if (!/[a-z]/.test(pwd)) return 'Password must contain at least one lowercase letter.';
     if (!/[0-9]/.test(pwd)) return 'Password must contain at least one number.';
@@ -19,22 +21,43 @@ export const Signup = () => {
     return '';
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (name && email && password) {
-      const pwdError = validatePassword(password);
-      if (pwdError) {
-        setError(pwdError);
-        return;
-      }
-      setError('');
-      
-      const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
-      if (!users.includes(email)) {
-        users.push(email);
-        localStorage.setItem('registeredUsers', JSON.stringify(users));
-      }
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedName || !trimmedEmail || !password) {
+      setError('Name, email, and password are required.');
+      return;
+    }
+
+    const pwdError = validatePassword(password);
+    if (pwdError) {
+      setError(pwdError);
+      return;
+    }
+    setError('');
+    setIsSubmitting(true);
+
+    try {
+      const response = await api.auth.signup({ name: trimmedName, email: trimmedEmail, password });
+      setAuthToken(response.token);
+      localStorage.removeItem('userProfileData');
+      localStorage.setItem('isProfileComplete', 'false');
+      localStorage.setItem('isAuthenticated', 'true');
+      localStorage.setItem('userRole', response.user.role);
+
+      // Dispatch event for App.jsx to pick up auth change
+      window.dispatchEvent(new Event('storage'));
+
       navigate('/role-selection', { replace: true });
+    } catch (err) {
+      if (err.message === 'Failed to fetch') {
+        setError('Unable to reach the server. Please make sure the backend is running.');
+      } else {
+        setError(err.message || 'An error occurred during sign up');
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -58,7 +81,10 @@ export const Signup = () => {
                 className="form-control-outline" 
                 placeholder="Full Name" 
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (error) setError('');
+                }}
                 required 
               />
             </div>
@@ -67,9 +93,12 @@ export const Signup = () => {
               <input 
                 type="email" 
                 className="form-control-outline" 
-                placeholder="Email or Phone" 
+                placeholder="Email" 
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError('');
+                }}
                 required 
               />
             </div>
@@ -80,7 +109,10 @@ export const Signup = () => {
                 className="form-control-outline" 
                 placeholder="Password" 
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (error) setError('');
+                }}
                 required 
               />
               <button 
@@ -92,8 +124,8 @@ export const Signup = () => {
               </button>
             </div>
 
-            <button type="submit" className="btn-sign-in" style={{ marginTop: '16px' }}>
-              Sign up
+            <button type="submit" className="btn-sign-in" style={{ marginTop: '16px' }} disabled={isSubmitting}>
+              {isSubmitting ? 'Signing up...' : 'Sign up'}
             </button>
           </form>
         </div>

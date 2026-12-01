@@ -56,8 +56,16 @@ function App() {
         setGlobalAlert((current) => current === message ? null : current);
       }, 4000);
     };
+    
+    const handleStorage = () => {
+      setIsAuthenticated(localStorage.getItem('isAuthenticated') === 'true');
+      setUserRole(localStorage.getItem('userRole'));
+    };
+    window.addEventListener('storage', handleStorage);
+    
     return () => {
       window.alert = originalAlert;
+      window.removeEventListener('storage', handleStorage);
     };
   }, []);
 

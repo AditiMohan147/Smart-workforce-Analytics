@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { removeAuthToken } from '../../api';
 import { 
   LayoutDashboard, 
   Users, 
@@ -89,11 +90,18 @@ export const Sidebar = ({ userRole }) => {
     return () => window.removeEventListener('profileUpdated', handleProfileUpdate);
   }, []);
 
-  const handleLeave = () => {
-    setIsExitModalOpen(false);
+  const clearSessionAndRedirect = () => {
+    removeAuthToken();
     localStorage.removeItem('isAuthenticated');
     localStorage.removeItem('userRole');
+    localStorage.removeItem('isProfileComplete');
+    localStorage.removeItem('userProfileData');
     window.location.href = '/login';
+  };
+
+  const handleLeave = () => {
+    setIsExitModalOpen(false);
+    clearSessionAndRedirect();
   };
 
   const handleExit = () => {
@@ -101,9 +109,7 @@ export const Sidebar = ({ userRole }) => {
     setTimeout(() => {
       setExitState(null);
       setIsExitModalOpen(false);
-      localStorage.removeItem('isAuthenticated');
-      localStorage.removeItem('userRole');
-      window.location.href = '/login';
+      clearSessionAndRedirect();
     }, 2000);
   };
 
