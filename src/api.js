@@ -32,6 +32,7 @@ export const api = {
   auth: {
     login: (credentials) => request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
     signup: (userData) => request('/auth/signup', { method: 'POST', body: JSON.stringify(userData) }),
+    googleLogin: (credential) => request('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }),
   },
   profile: {
     get: () => request('/profile', { method: 'GET' }),

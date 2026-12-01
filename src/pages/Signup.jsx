@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { api, setAuthToken } from '../api';
+import { api } from '../api';
+import { GoogleAuthButton } from '../components/auth/GoogleAuthButton';
+import { completeAuthSession } from '../utils/authSession';
 import './Login.css';
 
 export const Signup = () => {
@@ -40,16 +42,7 @@ export const Signup = () => {
 
     try {
       const response = await api.auth.signup({ name: trimmedName, email: trimmedEmail, password });
-      setAuthToken(response.token);
-      localStorage.removeItem('userProfileData');
-      localStorage.setItem('isProfileComplete', 'false');
-      localStorage.setItem('isAuthenticated', 'true');
-      localStorage.setItem('userRole', response.user.role);
-
-      // Dispatch event for App.jsx to pick up auth change
-      window.dispatchEvent(new Event('storage'));
-
-      navigate('/role-selection', { replace: true });
+      await completeAuthSession(response, navigate);
     } catch (err) {
       if (err.message === 'Failed to fetch') {
         setError('Unable to reach the server. Please make sure the backend is running.');
@@ -74,6 +67,14 @@ export const Signup = () => {
                 {error}
               </div>
             )}
+
+            <GoogleAuthButton onError={setError} disabled={isSubmitting} />
+
+            <div className="divider-container" style={{ marginTop: '16px' }}>
+              <span className="divider-line"></span>
+              <span className="divider-text">or</span>
+              <span className="divider-line"></span>
+            </div>
             
             <div className="form-group">
               <input 

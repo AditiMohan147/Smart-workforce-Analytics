@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { api, setAuthToken } from '../api';
+import { api } from '../api';
+import { GoogleAuthButton } from '../components/auth/GoogleAuthButton';
+import { completeAuthSession } from '../utils/authSession';
 import './Login.css';
 
 export const Login = () => {
@@ -24,11 +26,13 @@ export const Login = () => {
     setInfoMessage('');
 
     if (trimmedEmail === 'demo@example.com') {
+      localStorage.removeItem('authUser');
       localStorage.removeItem('userProfileData');
       localStorage.removeItem('isProfileComplete');
       localStorage.setItem('isAuthenticated', 'true');
       localStorage.setItem('userRole', 'student');
       window.dispatchEvent(new Event('storage'));
+      window.dispatchEvent(new Event('profileUpdated'));
       navigate('/role-selection', { replace: true });
       return;
     }
@@ -36,24 +40,7 @@ export const Login = () => {
     setIsSubmitting(true);
     try {
       const response = await api.auth.login({ email: trimmedEmail, password });
-      setAuthToken(response.token);
-      localStorage.removeItem('userProfileData');
-      localStorage.setItem('isAuthenticated', 'true');
-      localStorage.setItem('userRole', response.user.role);
-
-      let profileComplete = response.isProfileComplete;
-      if (typeof profileComplete !== 'boolean') {
-        try {
-          const profileData = await api.profile.get();
-          profileComplete = Boolean(profileData && Object.keys(profileData).length > 0);
-        } catch {
-          profileComplete = false;
-        }
-      }
-      localStorage.setItem('isProfileComplete', profileComplete ? 'true' : 'false');
-
-      window.dispatchEvent(new Event('storage'));
-      navigate('/role-selection', { replace: true });
+      await completeAuthSession(response, navigate);
     } catch (err) {
       if (err.message === 'Failed to fetch') {
         setError('Unable to reach the server. Please make sure the backend is running.');
@@ -86,6 +73,15 @@ export const Login = () => {
                 {infoMessage}
               </div>
             )}
+
+            <GoogleAuthButton onError={setError} disabled={isSubmitting} />
+
+            <div className="divider-container" style={{ marginTop: '16px' }}>
+              <span className="divider-line"></span>
+              <span className="divider-text">or</span>
+              <span className="divider-line"></span>
+            </div>
+
             <div className="form-group">
               <input 
                 type="email" 

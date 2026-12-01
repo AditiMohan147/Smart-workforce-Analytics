@@ -113,8 +113,13 @@ export const Profile = () => {
           if (Object.keys(data).length > 0) {
             setProfileData(data);
             setFormData(data);
+            localStorage.setItem('userProfileData', JSON.stringify(data));
+            localStorage.setItem('isProfileComplete', 'true');
+            window.dispatchEvent(new Event('profileUpdated'));
           } else {
             // Default empty profile fallback
+            localStorage.removeItem('userProfileData');
+            window.dispatchEvent(new Event('profileUpdated'));
             setProfileData(loadProfile());
             setFormData(loadProfile());
           }
@@ -135,12 +140,56 @@ export const Profile = () => {
     try {
       await api.profile.update(formData);
       setProfileData(formData);
+      setImgError(false);
+      localStorage.setItem('userProfileData', JSON.stringify(formData));
       localStorage.setItem('isProfileComplete', 'true');
       window.dispatchEvent(new Event('profileUpdated'));
       setIsEditModalOpen(false);
     } catch (error) {
       alert(error.message || "Failed to save profile");
     }
+  };
+
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const dataUrl = reader.result;
+      if (typeof dataUrl !== 'string') return;
+
+      const img = new Image();
+      img.onload = () => {
+        const maxSize = 400;
+        let { width, height } = img;
+        if (width > maxSize || height > maxSize) {
+          if (width > height) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setFormData((prev) => ({ ...prev, pfp: dataUrl }));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.8);
+        setFormData((prev) => ({ ...prev, pfp: compressed }));
+      };
+      img.onerror = () => {
+        setFormData((prev) => ({ ...prev, pfp: dataUrl }));
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
   };
   
   const handleUploadDocument = (e) => {
@@ -470,16 +519,7 @@ export const Profile = () => {
                                 type="file" 
                                 accept="image/*"
                                 style={{ display: 'none' }}
-                                onChange={(e) => {
-                                  const file = e.target.files[0];
-                                  if (file) {
-                                    const reader = new FileReader();
-                                    reader.onloadend = () => {
-                                      setFormData({...formData, pfp: reader.result});
-                                    };
-                                    reader.readAsDataURL(file);
-                                  }
-                                }} 
+                                onChange={handlePhotoUpload} 
                               />
                             </label>
                             {formData.pfp && (

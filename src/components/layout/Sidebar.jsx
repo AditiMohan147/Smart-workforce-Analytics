@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { removeAuthToken } from '../../api';
+import { api, getAuthToken, removeAuthToken } from '../../api';
 import { 
   LayoutDashboard, 
   Users, 
+  User,
   UserCheck,
   Grid,
   X,
@@ -79,15 +80,40 @@ export const Sidebar = ({ userRole }) => {
     const saved = localStorage.getItem('userProfileData');
     return saved ? JSON.parse(saved) : null;
   });
+  const [authUser, setAuthUser] = useState(() => {
+    const saved = localStorage.getItem('authUser');
+    return saved ? JSON.parse(saved) : null;
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
-    const handleProfileUpdate = () => {
-      const saved = localStorage.getItem('userProfileData');
-      if (saved) setProfileData(JSON.parse(saved));
+    const syncFromStorage = () => {
+      const savedProfile = localStorage.getItem('userProfileData');
+      setProfileData(savedProfile ? JSON.parse(savedProfile) : null);
+      const savedAuth = localStorage.getItem('authUser');
+      setAuthUser(savedAuth ? JSON.parse(savedAuth) : null);
     };
-    window.addEventListener('profileUpdated', handleProfileUpdate);
-    return () => window.removeEventListener('profileUpdated', handleProfileUpdate);
+
+    const loadProfileFromApi = async () => {
+      if (!getAuthToken()) return;
+      try {
+        const data = await api.profile.get();
+        if (data && Object.keys(data).length > 0) {
+          setProfileData(data);
+          localStorage.setItem('userProfileData', JSON.stringify(data));
+        }
+      } catch {
+        // Keep current cached/empty state if request fails
+      }
+    };
+
+    loadProfileFromApi();
+    window.addEventListener('profileUpdated', syncFromStorage);
+    window.addEventListener('storage', syncFromStorage);
+    return () => {
+      window.removeEventListener('profileUpdated', syncFromStorage);
+      window.removeEventListener('storage', syncFromStorage);
+    };
   }, []);
 
   const clearSessionAndRedirect = () => {
@@ -96,6 +122,7 @@ export const Sidebar = ({ userRole }) => {
     localStorage.removeItem('userRole');
     localStorage.removeItem('isProfileComplete');
     localStorage.removeItem('userProfileData');
+    localStorage.removeItem('authUser');
     window.location.href = '/login';
   };
 
@@ -172,21 +199,36 @@ export const Sidebar = ({ userRole }) => {
       </nav>
       
       <div className="sidebar-footer">
-        <div className="user-mini-profile">
-          {profileData?.pfp ? (
-            <img src={profileData.pfp} alt="Profile" className="avatar" style={{ objectFit: 'cover', padding: 0 }} />
-          ) : (
-            <div className="avatar">
-              {(profileData?.name && profileData.name.trim() !== '') 
-                ? profileData.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() 
-                : (isManager ? 'AS' : 'JD')}
+        {(() => {
+          const isLoggedIn = localStorage.getItem('isAuthenticated') === 'true';
+          const displayName = isLoggedIn
+            ? (profileData?.name?.trim() || authUser?.name?.trim() || '')
+            : '';
+          const displayRole = isLoggedIn
+            ? (profileData?.role?.trim() || '')
+            : '';
+          const initials = displayName
+            ? displayName.split(/\s+/).filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase()
+            : '';
+
+          const avatarSrc = isLoggedIn ? (profileData?.pfp || authUser?.picture || '') : '';
+
+          return (
+            <div className="user-mini-profile" onClick={() => !isManager && navigate('/profile')}>
+              {avatarSrc ? (
+                <img src={avatarSrc} alt="Profile" className="avatar" style={{ objectFit: 'cover', padding: 0 }} />
+              ) : (
+                <div className="avatar">
+                  {initials || <User size={18} />}
+                </div>
+              )}
+              <div className="user-info">
+                <p className="user-name">{displayName}</p>
+                {displayRole && <p className="user-role">{displayRole}</p>}
+              </div>
             </div>
-          )}
-          <div className="user-info">
-            <p className="user-name">{(profileData?.name && profileData.name.trim() !== '') ? profileData.name : (isManager ? 'Alice Smith' : 'John Doe')}</p>
-            <p className="user-role">{(profileData?.role && profileData.role.trim() !== '') ? profileData.role : (isManager ? 'Engineering Manager' : 'Software Engineer')}</p>
-          </div>
-        </div>
+          );
+        })()}
       </div>
 
       {isMoreModalOpen && (

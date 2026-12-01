@@ -24,7 +24,7 @@ const payrollOverview = [
 ];
 
 export const Dashboard = () => {
-  const [userName, setUserName] = React.useState('John');
+  const [userName, setUserName] = React.useState('');
 
   React.useEffect(() => {
     const handleProfileUpdate = () => {
@@ -33,19 +33,33 @@ export const Dashboard = () => {
         const data = JSON.parse(saved);
         if (data.name && data.name.trim() !== '') {
           setUserName(data.name.split(' ')[0]);
+          return;
         }
       }
+      const authSaved = localStorage.getItem('authUser');
+      if (authSaved) {
+        const authUser = JSON.parse(authSaved);
+        if (authUser.name && authUser.name.trim() !== '') {
+          setUserName(authUser.name.split(' ')[0]);
+          return;
+        }
+      }
+      setUserName('');
     };
     handleProfileUpdate();
     window.addEventListener('profileUpdated', handleProfileUpdate);
-    return () => window.removeEventListener('profileUpdated', handleProfileUpdate);
+    window.addEventListener('storage', handleProfileUpdate);
+    return () => {
+      window.removeEventListener('profileUpdated', handleProfileUpdate);
+      window.removeEventListener('storage', handleProfileUpdate);
+    };
   }, []);
 
   return (
     <div className="dashboard animate-fade-in">
       <div className="dashboard-header">
         <div>
-          <h1 className="text-xl">Welcome back, {userName}!</h1>
+          <h1 className="text-xl">Welcome back{userName ? `, ${userName}` : ''}!</h1>
           <p className="text-muted">Here is what's happening in your workspace today.</p>
         </div>
       </div>
